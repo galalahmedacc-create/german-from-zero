@@ -53,11 +53,11 @@ window.LESSONS_A1 = [
         why: '<b>sch</b> دايمًا «ش» — مش «س» ولا «ك».', ok: '<b>sch</b> = ش، زي «شولة».' },
       { q: '«z» في «Zeit» صوتها؟', opts: ['تس', 'ز', 'س', 'تش'], a: 0,
         why: '<b>z</b> في الألماني «تس» مش «ز» — الإنجليزي هو اللي علّمك الغلط.', ok: '<b>Zeit</b> = تسايت: <b>z</b> = تس.' },
-      { q: '«ie» في «Liebe» بتتقرا؟', opts: ['إي طويلة', 'آي', 'أوي', 'إيه قصيرة'], a: 0,
+      { q: '«ie» في «Liebe» بتتقرا؟', opts: ['إي طويلة', 'آي', 'أوي', 'إيه قصيرة'], a: 0, err: 'ie_ei',
         why: '<b>ie</b> = إي طويلة. «آي» هي <b>ei</b> — والقلب بينهم بيغيّر الكلمة.', ok: '<b>ie</b> = إي طويلة، زي «ليبة».' },
       { q: '«w» في «Wasser» صوتها؟', opts: ['ڤ', 'و', 'ف', 'ب'], a: 0,
         why: '<b>w</b> = ڤ (زي v الإنجليزية)، و<b>v</b> الألمانية = ف. الاتنين مقلوبين عن الإنجليزي.', ok: '<b>Wasser</b> = ڤاسر: <b>w</b> = ڤ.' },
-      { q: '«ch» بعد a/o/u زي «Buch» صوتها؟', opts: ['خ', 'ش خفيفة', 'ك', 'تس'], a: 0,
+      { q: '«ch» بعد a/o/u زي «Buch» صوتها؟', opts: ['خ', 'ش خفيفة', 'ك', 'تس'], a: 0, err: 'ch_sound',
         why: 'بعد <b>a/o/u</b> الـ<b>ch</b> بتبقى خ من الكعب. «ش الخفيفة» بتيجي بعد <b>i/e</b> بس.', ok: '<b>Buch</b> = بوخ: <b>ch</b> خشن بعد u.' }
     ]
   },
@@ -114,7 +114,7 @@ window.LESSONS_A1 = [
     exercises: [
       { q: 'اسمي أحمد:', opts: ['Ich heiße Ahmed.', 'Ich bin Ahmed heißen.', 'Mein heiße Ahmed.', 'Ich habe Ahmed.'], a: 0, de: true,
         why: '<b>heißen</b> فعل بيتصرف لوحده: <b>ich heiße</b>. مينفعش <b>bin … heißen</b> ولا <b>mein heiße</b>.', ok: '<b>Ich heiße</b> + الاسم — الشكل الصح.' },
-      { q: 'إنت منين؟ (غير رسمي):', opts: ['Woher kommst du?', 'Woher kommen Sie?', 'Wo du kommst?', 'Woher du kommst?'], a: 0, de: true,
+      { q: 'إنت منين؟ (غير رسمي):', opts: ['Woher kommst du?', 'Woher kommen Sie?', 'Wo du kommst?', 'Woher du kommst?'], a: 0, err: 'v2', de: true,
         why: 'مع <b>du</b> الفعل <b>kommst</b>، وفي السؤال الفعل بيجي بعد أداة الاستفهام على طول — مش في الآخر.', ok: '<b>Woher kommst du?</b> — سؤال صح وترتيب صح.' },
       { q: '«Guten Abend» بتتقال امتى؟', opts: ['بالليل', 'الصبح', 'بعد الضهر', 'قبل النوم'], a: 0,
         why: '<b>Abend</b> = مساء/ليل. الصبح <b>Guten Morgen</b>، وبعد الضهر <b>Guten Tag</b>.', ok: 'بالليل — <b>Guten Abend</b>.' },
@@ -176,13 +176,13 @@ window.LESSONS_A1 = [
     exercises: [
       { q: '«du» مع «arbeiten»:', opts: ['du arbeitest', 'du arbeitst', 'du arbeitet', 'du arbeiten'], a: 0, de: true,
         why: 'جذر <b>arbeit-</b> بينتهي بـ<b>t</b>، فلازم <b>e</b> زيادة قبل النهاية: <b>arbeitest</b>.', ok: '<b>du arbeitest</b> — الـe الزيادة صح.' },
-      { q: '«النهارده بشتغل» بترتيب صح:', opts: ['Heute arbeite ich.', 'Heute ich arbeite.', 'Ich heute arbeite.', 'Arbeite heute ich.'], a: 0, de: true,
+      { q: '«النهارده بشتغل» بترتيب صح:', opts: ['Heute arbeite ich.', 'Heute ich arbeite.', 'Ich heute arbeite.', 'Arbeite heute ich.'], a: 0, err: 'v2', de: true,
         why: '<b>Heute</b> في الأول بيسحب الفعل للمكان التاني: <b>Heute arbeite ich</b>. «Heute ich arbeite» بتحط الفعل تالت.', ok: '<b>Heute arbeite ich</b> — الفعل تاني عنصر.' },
       { q: '«er» مع «wohnen»:', opts: ['er wohnt', 'er wohnen', 'er wohnst', 'er wohnet'], a: 0, de: true,
         why: 'مع <b>er/sie/es</b> النهاية <b>-t</b> وبس: <b>wohnt</b>. <b>wohnst</b> للـ<b>du</b>.', ok: '<b>er wohnt</b> — صح.' },
       { q: '«wir lernen» معناها؟', opts: ['إحنا بنتعلم', 'إنت بتتعلم', 'هم بيتعلموا', 'هي بتتعلم'], a: 0, de: true,
         why: '<b>wir</b> = إحنا، والفعل بياخد <b>-en</b>.', ok: '<b>wir</b> = إحنا + <b>lernen</b> — صح.' },
-      { q: 'الفعل في الجملة الخبرية بيبقى؟', opts: ['تاني عنصر', 'آخر عنصر', 'أول عنصر', 'في أي مكان'], a: 0,
+      { q: 'الفعل في الجملة الخبرية بيبقى؟', opts: ['تاني عنصر', 'آخر عنصر', 'أول عنصر', 'في أي مكان'], a: 0, err: 'v2',
         why: 'الألماني بيثبّت الفعل في المكان التاني — وده اللي بيميز الجملة الخبرية عن السؤال.', ok: 'تاني عنصر — القاعدة اللي بتحكم كل الجمل.' }
     ]
   },
@@ -236,13 +236,13 @@ window.LESSONS_A1 = [
       { de: 'Wo sind die Kinder?', ar: 'فين الأطفال؟' }
     ],
     exercises: [
-      { q: 'أداة «Tür»:', opts: ['die', 'der', 'das', 'den'], a: 0,
+      { q: 'أداة «Tür»:', opts: ['die', 'der', 'das', 'den'], a: 0, err: 'gender',
         why: '<b>Tür</b> مؤنث: <b>die Tür</b>.', ok: '<b>die Tür</b> — مؤنث.' },
-      { q: 'أداة «Mädchen»:', opts: ['das', 'die', 'der', 'den'], a: 0,
+      { q: 'أداة «Mädchen»:', opts: ['das', 'die', 'der', 'den'], a: 0, err: 'gender',
         why: 'النهاية <b>-chen</b> بتخلي الكلمة محايدة دايمًا: <b>das Mädchen</b>.', ok: '<b>das Mädchen</b> — القاعدة بتاعت -chen.' },
-      { q: 'جمع «das Kind»:', opts: ['die Kinder', 'die Kinds', 'die Kindes', 'der Kinder'], a: 0, de: true,
+      { q: 'جمع «das Kind»:', opts: ['die Kinder', 'die Kinds', 'die Kindes', 'der Kinder'], a: 0, err: 'plural', de: true,
         why: 'الجمع دايمًا <b>die</b> + <b>-er</b> هنا: <b>die Kinder</b>.', ok: '<b>die Kinder</b> — صح.' },
-      { q: 'أداة «Haus»:', opts: ['das', 'der', 'die', 'dem'], a: 0,
+      { q: 'أداة «Haus»:', opts: ['das', 'der', 'die', 'dem'], a: 0, err: 'gender',
         why: '<b>Haus</b> محايد: <b>das Haus</b>، وجمعه <b>die Häuser</b>.', ok: '<b>das Haus</b> — محايد.' },
       { q: 'في الألماني الأسماء بتتكتب؟', opts: ['بحرف كبير دايمًا', 'بحرف صغير', 'زي الإنجليزي', 'بحرف كبير في أول الجملة بس'], a: 0,
         why: 'كل الأسماء — في أي مكان في الجملة — بحرف كبير. ده مش اختياري.', ok: 'بحرف كبير دايمًا — علامة الأسماء في الألماني.' }
@@ -304,9 +304,9 @@ window.LESSONS_A1 = [
         why: '<b>sein</b> فعل شاذ: <b>du bist</b> وبس.', ok: '<b>du bist</b> — تصريف شاذ لازم يتحفظ.' },
       { q: '«er» مع «haben»:', opts: ['er hat', 'er habt', 'er habe', 'er hast'], a: 0, de: true,
         why: 'مع <b>er/sie/es</b> النهاية <b>-t</b>: <b>er hat</b>. <b>hast</b> للـ<b>du</b>.', ok: '<b>er hat</b> — صح.' },
-      { q: 'عندي عربية:', opts: ['Ich habe ein Auto.', 'Ich habe einen Auto.', 'Ich habe eine Auto.', 'Ich bin ein Auto.'], a: 0, de: true,
+      { q: 'عندي عربية:', opts: ['Ich habe ein Auto.', 'Ich habe einen Auto.', 'Ich habe eine Auto.', 'Ich bin ein Auto.'], a: 0, err: 'gender', de: true,
         why: '<b>Auto</b> محايد، والنكرة المحايدة <b>ein</b> — ومش بتتغير في Akkusativ.', ok: '<b>Ich habe ein Auto</b> — صح.' },
-      { q: 'مؤنث نكرة:', opts: ['eine Tür', 'ein Tür', 'einen Tür', 'einer Tür'], a: 0, de: true,
+      { q: 'مؤنث نكرة:', opts: ['eine Tür', 'ein Tür', 'einen Tür', 'einer Tür'], a: 0, err: 'gender', de: true,
         why: 'المؤنث النكرة <b>eine</b> دايمًا في Nominativ وAkkusativ.', ok: '<b>eine Tür</b> — صح.' },
       { q: '«Wir sind» معناها؟', opts: ['إحنا (فعل يكون)', 'إحنا عندنا', 'إنتو', 'هم'], a: 0, de: true,
         why: '<b>sind</b> من <b>sein</b> = يكون. «عندنا» هي <b>wir haben</b>.', ok: '<b>wir sind</b> = إحنا (فعل يكون).' }
@@ -362,15 +362,15 @@ window.LESSONS_A1 = [
       { de: 'Siehst du den Bus?', ar: 'شايف الأتوبيس؟' }
     ],
     exercises: [
-      { q: '«شايف الراجل»:', opts: ['Ich sehe den Mann.', 'Ich sehe der Mann.', 'Ich sehe dem Mann.', 'Ich sehe ein Mann.'], a: 0, de: true,
+      { q: '«شايف الراجل»:', opts: ['Ich sehe den Mann.', 'Ich sehe der Mann.', 'Ich sehe dem Mann.', 'Ich sehe ein Mann.'], a: 0, err: 'akk_den', de: true,
         why: '<b>Mann</b> مذكر ومفعول، فـ<b>der</b> بتبقى <b>den</b>. «der Mann» هنا فاعل مش مفعول.', ok: '<b>den Mann</b> — Akkusativ صح.' },
-      { q: '«بشتري ترابيزة»:', opts: ['Ich kaufe einen Tisch.', 'Ich kaufe ein Tisch.', 'Ich kaufe einer Tisch.', 'Ich kaufe dem Tisch.'], a: 0, de: true,
+      { q: '«بشتري ترابيزة»:', opts: ['Ich kaufe einen Tisch.', 'Ich kaufe ein Tisch.', 'Ich kaufe einer Tisch.', 'Ich kaufe dem Tisch.'], a: 0, err: 'akk_den', de: true,
         why: '<b>Tisch</b> مذكر مفعول: <b>ein</b> ← <b>einen</b>.', ok: '<b>einen Tisch</b> — صح.' },
-      { q: 'الأداة الصح: «Ich trinke ___ Wasser.»', opts: ['das', 'den', 'dem', 'der'], a: 0, de: true,
+      { q: 'الأداة الصح: «Ich trinke ___ Wasser.»', opts: ['das', 'den', 'dem', 'der'], a: 0, err: 'akk_den', de: true,
         why: '<b>Wasser</b> محايد، والمحايد مش بيتغير في Akkusativ: <b>das Wasser</b>.', ok: '<b>das Wasser</b> — المحايد ثابت.' },
-      { q: 'في Akkusativ بيتغير؟', opts: ['المذكر بس', 'كل الأجناس', 'المؤنث بس', 'مفيش حاجة'], a: 0,
+      { q: 'في Akkusativ بيتغير؟', opts: ['المذكر بس', 'كل الأجناس', 'المؤنث بس', 'مفيش حاجة'], a: 0, err: 'akk_den',
         why: 'التغيير الوحيد <b>der → den</b> و<b>ein → einen</b>. الباقي زي ما هو.', ok: 'المذكر بس — وده اللي بيسهّل الحكاية.' },
-      { q: '«Ich esse einen Apfel» معناها؟', opts: ['أنا باكل تفاحة', 'أنا عندي تفاحة', 'أنا بحب التفاح', 'أنا بشتري تفاحة'], a: 0, de: true,
+      { q: '«Ich esse einen Apfel» معناها؟', opts: ['أنا باكل تفاحة', 'أنا عندي تفاحة', 'أنا بحب التفاح', 'أنا بشتري تفاحة'], a: 0, err: 'akk_den', de: true,
         why: '<b>essen</b> = ياكل. «عندي» <b>haben</b>، و«بحب» <b>mögen</b>.', ok: 'باكل تفاحة — <b>einen Apfel</b> مفعول صح.' }
     ]
   }
