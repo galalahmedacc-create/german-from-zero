@@ -375,29 +375,71 @@
   function quizBlock(q, phase) {
     var h = '';
     h += '<div class="card quiz-card">';
-    h += '<div class="quiz-kicker">' + (phase === 'gate' ? 'تثبيت اللي فات' : 'تمرين') + '</div>';
+    h += '<div class="quiz-kicker">' + (phase === 'gate' ? 'تثبيت اللي فات' : (q.write ? 'اكتب بالألماني — تصحيح صارم' : 'تمرين')) + '</div>';
     h += '<div class="quiz-q">' + esc(q.q) + '</div>';
     if (q.sub) h += '<div class="quiz-sub">' + esc(q.sub) + '</div>';
     if (q.audio) h += '<div class="quiz-audio">' + spk(q.audio) + '</div>';
-    q.opts.forEach(function (opt, i) {
-      var cls = 'opt';
-      if (sess.answered) {
-        if (i === q.a) cls += ' is-right';
-        else if (i === sess.pick) cls += ' is-wrong';
-      }
-      h += '<button class="' + cls + '" data-act="answer" data-i="' + i + '">' +
-        '<span class="key">' + 'أبجد'[i] + '</span><span class="' + (q.de ? 'de opt-de' : '') + '">' + esc(opt) + '</span></button>';
-    });
+    if (q.write) {
+      h += '<input class="write-in de" id="write-in" type="text" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Schreib die Antwort…"' +
+        (sess.answered ? ' disabled value="' + esc(sess.pickText || '') + '"' : '') + '>';
+      if (!sess.answered) h += '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="submit-write">صحّح لي</button>';
+      if (!sess.answered) h += '<p class="muted small" style="margin-top:8px">التصحيح بيعدّي الحروف الكبيرة والصغيرة والنقطة في الآخر بس. أي حرف ناقص — بالذات الـUmlaut — بيتحسب غلط.</p>';
+    } else {
+      q.opts.forEach(function (opt, i) {
+        var cls = 'opt';
+        if (sess.answered) {
+          if (i === q.a) cls += ' is-right';
+          else if (i === sess.pick) cls += ' is-wrong';
+        }
+        h += '<button class="' + cls + '" data-act="answer" data-i="' + i + '">' +
+          '<span class="key">' + 'أبجد'[i] + '</span><span class="' + (q.de ? 'de opt-de' : '') + '">' + esc(opt) + '</span></button>';
+      });
+    }
     if (sess.answered) {
       var ok = sess.pick === q.a;
-      h += '<div class="feedback ' + (ok ? 'ok' : 'no') + '">' +
-        (ok ? '✅ صح. ' : '❌ لأ، الصح: <b>' + esc(q.opts[q.a]) + '</b>. ') +
-        (q.why ? esc(q.why) : (ok ? '' : 'ركّز في الفرق ده — هيتكرر عليك لحد ما تعديه صح.')) + '</div>';
+      var corr = q.write ? q.accept[0] : q.opts[q.a];
+      var body;
+      if (ok) {
+        body = '✅ صح. ' + (q.ok ? q.ok : (q.write ? 'كتابتك مطابقة للصح.' : ''));
+      } else {
+        var whyTxt = (q.write && sess.writeWhy) ? sess.writeWhy : q.why;
+        body = '❌ غلط. ' + (whyTxt ? whyTxt + ' ' : '') + 'الصح: <b>' + esc(corr) + '</b>.';
+      }
+      h += '<div class="feedback ' + (ok ? 'ok' : 'no') + '">' + body + '</div>';
       h += '<button class="btn btn-primary btn-block" style="margin-top:12px" data-act="nextq">' +
         (ok ? 'اللي بعده' : 'جرّبها تاني') + '</button>';
     }
     h += '</div>';
     return h;
+  }
+
+  /* مصحح صارم: بيعدّي بس اللي الألماني بيعديه */
+  function normDe(s) {
+    return String(s || '').replace(/[\u2018\u2019\u201B]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\s+/g, ' ').trim().replace(/[.!?]$/, '').toLowerCase();
+  }
+  function foldDe(s) {
+    return normDe(s).replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ß/g, 'ss');
+  }
+  function checkWrite(input, accept) {
+    var got = normDe(input);
+    if (!got) return { ok: false, why: 'مكتبتش حاجة.' };
+    for (var i = 0; i < accept.length; i++) {
+      if (got === normDe(accept[i])) return { ok: true };
+    }
+    var why = 'إجابتك مش من الصيغ المقبولة.';
+    var foldedHit = null;
+    for (var j = 0; j < accept.length; j++) {
+      if (foldDe(input) === foldDe(accept[j])) { foldedHit = accept[j]; break; }
+    }
+    if (foldedHit) {
+      var missing = [];
+      if (/ä/.test(foldedHit) && !/ä/.test(input)) missing.push('ä');
+      if (/ö/.test(foldedHit) && !/ö/.test(input)) missing.push('ö');
+      if (/ü/.test(foldedHit) && !/ü/.test(input)) missing.push('ü');
+      if (/ß/.test(foldedHit) && !/ß/.test(input)) missing.push('ß');
+      why = missing.length ? ('ناقص الـUmlaut: ' + missing.join(' و') + ' — الحرف ده مش زينة، بيغيّر الكلمة ونطقها.') : 'في حرف أو ترتيب مش مطابق.';
+    }
+    return { ok: false, why: why };
   }
 
   function renderLesson() {
@@ -445,16 +487,36 @@
       h += '</div>';
 
       if (l.grammar) {
+        var g = l.grammar;
         h += '<section class="card grammar-box">';
-        h += '<div class="grammar-kicker">📌 القاعدة</div>';
-        h += '<h3>' + esc(l.grammar.title) + '</h3>';
-        h += '<p>' + l.grammar.explain + '</p>';
+        h += '<div class="grammar-kicker">' + (g.kicker || '📌 القاعدة') + '</div>';
+        if (g.hook) h += '<p class="grammar-hook">' + g.hook + '</p>';
+        if ((g.scene || []).length) {
+          h += '<div class="mini-scene">';
+          g.scene.forEach(function (ln) {
+            var side = ln.who === 'A' ? 'left' : 'right';
+            h += '<div class="bubble-wrap ' + side + '"><div class="bubble">' +
+              (ln.name ? '<div class="bubble-name">' + esc(ln.name) + '</div>' : '') +
+              '<div class="bubble-de">' + de(ln.de) + '</div>' +
+              '<div class="bubble-ar">' + esc(ln.ar) + '</div>' +
+              '<div class="bubble-ctl">' + spk(ln.de) + '</div></div></div>';
+          });
+          h += '</div>';
+        }
+        h += '<h3>' + esc(g.title) + '</h3>';
+        h += '<p>' + g.explain + '</p>';
+        if (g.notice) {
+          h += '<details class="notice"><summary>' + esc(g.notice.q) + '</summary><div class="notice-body">' + g.notice.a + '</div></details>';
+        }
+        if (g.trap) h += '<div class="trap-box">' + g.trap + '</div>';
         h += '<div class="ex-list">';
-        (l.grammar.examples || []).forEach(function (ex) {
+        (g.examples || []).forEach(function (ex) {
           h += '<div class="ex-row"><div class="ex-main">' + de(ex.de) + '</div>' +
             '<div class="ex-ar">' + esc(ex.ar) + '</div>' + spk(ex.de) + '</div>';
         });
-        h += '</div></section>';
+        h += '</div>';
+        if (g.after) h += '<p class="grammar-after">' + g.after + '</p>';
+        h += '</section>';
       }
 
       if ((l.vocab || []).length) {
@@ -486,7 +548,7 @@
       if (sess.redo.length) {
         sess.questions = sess.redo.slice();
         sess.redo = [];
-        sess.qi = 0; sess.answered = false; sess.pick = -1;
+        sess.qi = 0; sess.answered = false; sess.pick = -1; sess.pickText = ''; sess.writeWhy = '';
         h += '<div class="note-box">🔁 جولة تصحيح: هتعيد ' + N(sess.questions.length) + ' سؤال غلطت فيهم. الدرس مش بيتقفل غير لما تعديهم صح.</div>';
       } else {
         var total = sess.questions.length || 1;
@@ -1150,6 +1212,23 @@
       if (el.checked) addSkill(sess.level.id, sess.exam.sections[+el.getAttribute('data-si')].skill, true);
       return;
     }
+    if (act === 'submit-write') {
+      if (sess.answered) return;
+      var isGateW = sess.step === 'gate';
+      var qw = isGateW ? sess.gate[sess.gi] : sess.questions[sess.qi];
+      var box = document.getElementById('write-in');
+      var val = box ? box.value : '';
+      var res = checkWrite(val, qw.accept || []);
+      sess.pickText = val;
+      sess.pick = res.ok ? qw.a : -1;
+      sess.answered = true;
+      sess.writeWhy = res.why || '';
+      var skw = qw.skill || 'grammar';
+      addSkill(sess.level.id, skw, res.ok);
+      if (res.ok) { sess.right = (sess.right || 0) + 1; if (!isGateW && sess.kind === 'lesson') sess.firstRight++; }
+      else { sess.errors++; (isGateW ? sess.gateRedo : sess.redo).push(qw); }
+      render(); return;
+    }
     if (act === 'answer') {
       if (sess.answered) return;
       var isGate = sess.step === 'gate';
@@ -1169,7 +1248,7 @@
       var wasGate = sess.step === 'gate';
       var cur = wasGate ? sess.gate[sess.gi] : sess.questions[sess.qi];
       var ok = sess.pick === (cur ? cur.a : -1);
-      sess.answered = false; sess.pick = -1;
+      sess.answered = false; sess.pick = -1; sess.pickText = ''; sess.writeWhy = '';
       if (wasGate) {
         if (ok) sess.gi++;
         if (sess.gi >= sess.gate.length) {
@@ -1214,7 +1293,7 @@
       addSkill(sess.level.id, 'listening', cok);
       render(); return;
     }
-    if (act === 'check-next') { sess.answered = false; sess.pick = -1; sess.i++; render(); window.scrollTo(0, 0); return; }
+    if (act === 'check-next') { sess.answered = false; sess.pick = -1; sess.pickText = ''; sess.writeWhy = ''; sess.i++; render(); window.scrollTo(0, 0); return; }
     if (act === 'progress') { go({ name: 'progress' }); return; }
   });
 
