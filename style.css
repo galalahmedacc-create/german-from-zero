@@ -447,3 +447,5 @@ ul{margin:0;padding:0;list-style:none}
 .cando-state.ok{color:var(--green)}
 .cando-state.mid{color:var(--yellow)}
 .note-box.lilac{background:var(--lilac-soft);color:var(--ink-2)}
+
+.back-btn{white-space:nowrap}
