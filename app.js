@@ -249,6 +249,7 @@
     h += '<button class="quick" data-act="check" data-level="' + (lv ? lv.id : 'A1') + '"><span class="q-ic">🎧</span><span class="q-t">قعدة مع ألماني</span><span class="q-s">تفهم من غير نص</span></button>';
     h += '</div>';
 
+    h += '<button class="btn btn-soft btn-block" style="margin-top:10px" data-act="progress">تقدمي الحقيقي — مهارات مش عدّاد دروس</button>';
     h += '<div class="section-title" id="levels"><h2>المسار</h2><span>' + N(COURSE.length) + ' مستويات</span></div>';
     h += '<div class="level-list">';
     COURSE.forEach(function (level) {
