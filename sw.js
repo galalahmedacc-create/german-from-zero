@@ -1,9 +1,9 @@
 /* Cache-first service worker so the course opens offline after the first visit. */
-const CACHE = 'deutsch-v9';
+const CACHE = 'deutsch-v10';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=9',
+  './style.css?v=10',
   './data-a1.js',
   './data-a1b.js',
   './data-a1-extra.js',
@@ -17,7 +17,7 @@ const ASSETS = [
   './data-b1-extra.js',
   './exam-b1.js',
   './course.js',
-  './app.js?v=9',
+  './app.js?v=10',
   './manifest.webmanifest',
   './icon-192.png',
   './icon-512.png',
