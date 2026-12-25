@@ -402,8 +402,8 @@
       if (ok) {
         body = '✅ صح. ' + (q.ok ? q.ok : (q.write ? 'كتابتك مطابقة للصح.' : ''));
       } else {
-        var whyTxt = (q.write && sess.writeWhy) ? sess.writeWhy : q.why;
-        body = '❌ غلط. ' + (whyTxt ? whyTxt + ' ' : '') + 'الصح: <b>' + esc(corr) + '</b>.';
+        var whyTxt = (q.write && sess.writeWhy && sess.writeWhy.indexOf('مش من الصيغ') === -1) ? sess.writeWhy : q.why;
+        body = '❌ غلط. ' + (whyTxt ? whyTxt + ' ' : '') + 'الصح: <b>' + esc(corr) + '</b>';
       }
       h += '<div class="feedback ' + (ok ? 'ok' : 'no') + '">' + body + '</div>';
       h += '<button class="btn btn-primary btn-block" style="margin-top:12px" data-act="nextq">' +
@@ -430,6 +430,14 @@
     var foldedHit = null;
     for (var j = 0; j < accept.length; j++) {
       if (foldDe(input) === foldDe(accept[j])) { foldedHit = accept[j]; break; }
+    }
+    var gw = got.split(' '), aw = normDe(accept[0]).split(' ');
+    if (gw.length === aw.length) {
+      for (var w = 0; w < aw.length; w++) {
+        if (gw[w] !== aw[w]) { why = 'الكلمة «' + aw[w] + '» مكتوبة عندك «' + gw[w] + '» — الكلمة الغلط بتغيّر الجملة كلها.'; break; }
+      }
+    } else {
+      why = 'عدد الكلمات مختلف: إجابتك ' + gw.length + ' كلمة، والصح ' + aw.length + '.';
     }
     if (foldedHit) {
       var missing = [];
