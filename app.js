@@ -230,7 +230,7 @@
 
     h += '<section class="card hero">';
     h += '<h1>من صفر لألماني وحش</h1>';
-    h += '<p>دروس قصيرة، حوارات حقيقية، مراجعة ذكية بترجع لك اللي هتنساه، تدريب نطق، وامتحان على شكل Goethe لكل مستوى.</p>';
+    h += '<p>الطريقة: تتكلم من أول يوم، وكل درس يبدأ بإنك تثبت إن اللي فات لسه معاك. غلطة بتتصحح بالمصري وتتكرر عليك لحد ما تعديها صح. المراجعة الذكية بترجّع اللي هتنساه، والحوارات بتخليك تسمع ألماني حقيقي.</p>';
     h += '<div class="hero-tags"><span class="pill">كلمات + قواعد</span><span class="pill yellow">حوارات</span><span class="pill green">مراجعة ذكية</span></div>';
     h += '<div class="progress-wrap"><div class="progress-meta"><span>تقدمك في الكورس</span><span>' + N(pct) + '٪</span></div><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
     if (nl) {
@@ -246,7 +246,7 @@
     h += '<button class="quick' + (due ? ' is-hot' : '') + '" data-act="review"><span class="q-ic">🔁</span><span class="q-t">مراجعة</span><span class="q-s">' + (due ? N(due) + ' كارت مستني' : 'مفيش حاجة مستنية') + '</span></button>';
     h += '<button class="quick" data-act="dialogues" data-level="' + (lv ? lv.id : 'A1') + '"><span class="q-ic">💬</span><span class="q-t">حوارات</span><span class="q-s">مواقف حقيقية</span></button>';
     h += '<button class="quick" data-act="pron" data-level="' + (lv ? lv.id : 'A1') + '"><span class="q-ic">🗣️</span><span class="q-t">النطق</span><span class="q-s">أصوات المصريين بتغلط فيها</span></button>';
-    h += '<button class="quick" data-act="exams"><span class="q-ic">📝</span><span class="q-t">امتحان</span><span class="q-s">على شكل Goethe</span></button>';
+    h += '<button class="quick" data-act="check" data-level="' + (lv ? lv.id : 'A1') + '"><span class="q-ic">🎧</span><span class="q-t">قعدة مع ألماني</span><span class="q-s">تفهم من غير نص</span></button>';
     h += '</div>';
 
     h += '<div class="section-title" id="levels"><h2>المسار</h2><span>' + N(COURSE.length) + ' مستويات</span></div>';
@@ -307,7 +307,8 @@
     h += '<div class="mini-row">';
     h += '<button class="mini" data-act="dialogues" data-level="' + level.id + '"><span>💬 حوارات</span><b>' + N(dCount) + '</b></button>';
     h += '<button class="mini" data-act="pron" data-level="' + level.id + '"><span>🗣️ نطق</span><b>' + N(pCount) + '</b></button>';
-    h += '<button class="mini" data-act="exam" data-level="' + level.id + '"><span>📝 امتحان</span><b>' + N(level.id) + '</b></button>';
+    h += '<button class="mini" data-act="check" data-level="' + level.id + '"><span>🎧 قعدة</span><b>' + N(8) + '</b></button>';
+    h += '<button class="mini" data-act="exam" data-level="' + level.id + '"><span>📝 تدريب</span><b>' + esc(level.id) + '</b></button>';
     h += '</div>';
 
     h += '<div class="section-title"><h2>الدروس</h2><span>' + N(doneCount(level)) + ' / ' + N(readyLessons(level)) + '</span></div>';
@@ -336,19 +337,105 @@
   }
 
   /* ---------------- lesson ---------------- */
+  function allExercises(level, excludeId) {
+    var out = [];
+    COURSE.forEach(function (lv) {
+      if (levelIndex(lv.id) > levelIndex(level.id)) return;
+      (lv.lessons || []).forEach(function (l) {
+        if (l.id === excludeId) return;
+        (l.exercises || []).forEach(function (e) { out.push({ e: e, from: l.id, level: lv.id }); });
+      });
+    });
+    return out;
+  }
+  function buildGate(level, lesson) {
+    var pool = allExercises(level, lesson.id);
+    var idx = -1;
+    (level.lessons || []).forEach(function (l, i) { if (l.id === lesson.id) idx = i; });
+    // أول درس في الكورس: مفيش بوابة
+    if (!pool.length || idx === 0) return [];
+    var recent = pool.filter(function (x) { return x.from !== lesson.id; });
+    return shuffle(recent).slice(0, 3).map(function (x) { return x.e; });
+  }
+
   function startLesson(levelId, lessonId) {
     var level = levelById(levelId), lesson = lessonById(level, lessonId);
     if (!level || !lesson) return;
-    sess = { kind: 'lesson', level: level, lesson: lesson, step: 0, qi: 0, right: 0, answered: false, pick: -1, questions: (lesson.exercises || []).slice() };
+    sess = {
+      kind: 'lesson', level: level, lesson: lesson,
+      step: 'speak', qi: 0, right: 0, firstRight: 0, errors: 0,
+      answered: false, pick: -1, phase: 'ex',
+      questions: (lesson.exercises || []).slice(), redo: [],
+      gate: buildGate(level, lesson), gateRedo: [], gi: 0, gateDone: false
+    };
     go({ name: 'lesson', level: levelId, lesson: lessonId });
   }
 
+  function quizBlock(q, phase) {
+    var h = '';
+    h += '<div class="card quiz-card">';
+    h += '<div class="quiz-kicker">' + (phase === 'gate' ? 'تثبيت اللي فات' : 'تمرين') + '</div>';
+    h += '<div class="quiz-q">' + esc(q.q) + '</div>';
+    if (q.sub) h += '<div class="quiz-sub">' + esc(q.sub) + '</div>';
+    if (q.audio) h += '<div class="quiz-audio">' + spk(q.audio) + '</div>';
+    q.opts.forEach(function (opt, i) {
+      var cls = 'opt';
+      if (sess.answered) {
+        if (i === q.a) cls += ' is-right';
+        else if (i === sess.pick) cls += ' is-wrong';
+      }
+      h += '<button class="' + cls + '" data-act="answer" data-i="' + i + '">' +
+        '<span class="key">' + 'أبجد'[i] + '</span><span class="' + (q.de ? 'de opt-de' : '') + '">' + esc(opt) + '</span></button>';
+    });
+    if (sess.answered) {
+      var ok = sess.pick === q.a;
+      h += '<div class="feedback ' + (ok ? 'ok' : 'no') + '">' +
+        (ok ? '✅ صح. ' : '❌ لأ، الصح: <b>' + esc(q.opts[q.a]) + '</b>. ') +
+        (q.why ? esc(q.why) : (ok ? '' : 'ركّز في الفرق ده — هيتكرر عليك لحد ما تعديه صح.')) + '</div>';
+      h += '<button class="btn btn-primary btn-block" style="margin-top:12px" data-act="nextq">' +
+        (ok ? 'اللي بعده' : 'جرّبها تاني') + '</button>';
+    }
+    h += '</div>';
+    return h;
+  }
+
   function renderLesson() {
-    if (!sess) return renderHome();
+    if (!sess || sess.kind !== 'lesson') return renderHome();
     var level = sess.level, l = sess.lesson;
     var h = topbar(l.id, level.id + ' · ' + level.title);
     h += backRow('دروس ' + level.id, 'level', ' data-level="' + level.id + '"');
 
+    /* ١) اتكلم الأول */
+    if (sess.step === 'speak') {
+      var line = (l.phrases && l.phrases[0]) || (l.grammar && l.grammar.examples && l.grammar.examples[0]) || { de: 'Guten Tag!', ar: 'نهارك سعيد!' };
+      h += '<div class="card lesson-head-card">';
+      h += '<div class="lesson-kicker">الدرس ' + esc(l.id) + ' · اتكلم الأول</div>';
+      h += '<h2>' + esc(l.title) + '</h2>';
+      h += '<p class="lesson-goal-lg">' + esc(l.goal) + '</p>';
+      h += '</div>';
+      h += '<div class="card speak-first">';
+      h += '<div class="quiz-kicker">قولها بصوت عالي دلوقتي — قبل أي شرح</div>';
+      h += '<div class="sf-de">' + de(line.de) + '</div>';
+      h += '<div class="sf-ar">' + esc(line.ar) + '</div>';
+      h += '<div class="sf-ctl">' + spk(line.de) + '<button class="mic-btn" data-act="record" data-text="' + esc(line.de) + '">' + ICON.mic + '</button></div>';
+      h += '<p class="muted small">مش مهم تنطقها صح من أول مرة. المهم تحاول، وبعدين الدرس هيثبّت الجملة دي في دمك.</p>';
+      h += '</div>';
+      h += '<button class="btn btn-primary btn-block" data-act="start-gate">' + (sess.gate.length ? 'كمّل — تثبيت اللي فات' : 'كمّل للشرح') + '</button>';
+      return h;
+    }
+
+    /* ٢) بوابة: أثبت إن اللي فات لسه معاك */
+    if (sess.step === 'gate') {
+      if (!sess.gate.length || sess.gi >= sess.gate.length) {
+        sess.step = 0; render(); return '';
+      }
+      h += '<div class="progress-meta" style="margin-bottom:10px"><span>تثبيت ' + N(sess.gi + 1) + ' من ' + N(sess.gate.length) + '</span><span>لازم تعديها صح</span></div>';
+      h += '<div class="bar" style="margin-bottom:16px"><i style="width:' + Math.round((sess.gi / sess.gate.length) * 100) + '%"></i></div>';
+      h += quizBlock(sess.gate[sess.gi], 'gate');
+      return h;
+    }
+
+    /* ٣) الشرح */
     if (sess.step === 0) {
       h += '<div class="card lesson-head-card">';
       h += '<div class="lesson-kicker">الدرس ' + esc(l.id) + '</div>';
@@ -393,45 +480,37 @@
       return h;
     }
 
+    /* ٤) التمارين + حلقة التصحيح */
     if (sess.qi >= sess.questions.length) {
-      var score = sess.questions.length ? Math.round((sess.right / sess.questions.length) * 100) : 0;
-      h += '<div class="result-card"><div class="score-ring" style="--p:' + score + '%"><b>' + N(score) + '</b></div>';
-      h += '<h2>' + (score >= 60 ? 'الدرس خلص 👏' : 'خلّصت الدرس') + '</h2>';
-      h += '<p>' + N(sess.right) + ' صح من ' + N(sess.questions.length) + '. ' + (score >= 60 ? 'الكلمات اتحفظت في المراجعة.' : 'الأحسن تعيد الدرس مرة قبل ما تكمّل.') + '</p>';
-      h += '<div class="result-actions">';
-      var ls = level.lessons, idx = -1;
-      ls.forEach(function (x, i) { if (x.id === l.id) idx = i; });
-      var nxt = idx + 1 < ls.length ? ls[idx + 1] : null;
-      if (nxt) h += '<button class="btn btn-primary btn-block" data-act="lesson" data-level="' + level.id + '" data-lesson="' + nxt.id + '">الدرس اللي بعده: ' + esc(nxt.title) + '</button>';
-      else h += '<button class="btn btn-yellow btn-block" data-act="level" data-level="' + level.id + '">ارجع للمستوى — اختباره جاهز</button>';
-      h += '<button class="btn btn-ghost btn-block" data-act="review">راجع كلمات الدرس دلوقتي</button>';
-      h += '<button class="btn btn-ghost btn-block" data-act="lesson" data-level="' + level.id + '" data-lesson="' + l.id + '">أعيد الدرس</button>';
-      h += '</div></div>';
-      return h;
+      if (sess.redo.length) {
+        sess.questions = sess.redo.slice();
+        sess.redo = [];
+        sess.qi = 0; sess.answered = false; sess.pick = -1;
+        h += '<div class="note-box">🔁 جولة تصحيح: هتعيد ' + N(sess.questions.length) + ' سؤال غلطت فيهم. الدرس مش بيتقفل غير لما تعديهم صح.</div>';
+      } else {
+        var total = sess.questions.length || 1;
+        var score = Math.round((sess.firstRight / total) * 100);
+        h += '<div class="result-card"><div class="score-ring" style="--p:' + score + '%"><b>' + N(score) + '</b></div>';
+        h += '<h2>الدرس اتقفل ✅</h2>';
+        h += '<p>' + N(sess.firstRight) + ' صح من أول مرة من ' + N(total) + ' · غلطت في ' + N(sess.errors) + ' وعدّيتهم.</p>';
+        h += '<div class="result-actions">';
+        var ls = level.lessons, idx = -1;
+        ls.forEach(function (x, i) { if (x.id === l.id) idx = i; });
+        var nxt = idx + 1 < ls.length ? ls[idx + 1] : null;
+        if (nxt) h += '<button class="btn btn-primary btn-block" data-act="lesson" data-level="' + level.id + '" data-lesson="' + nxt.id + '">الدرس اللي بعده: ' + esc(nxt.title) + '</button>';
+        else h += '<button class="btn btn-yellow btn-block" data-act="level" data-level="' + level.id + '">ارجع للمستوى</button>';
+        h += '<button class="btn btn-ghost btn-block" data-act="review">راجع كلمات الدرس</button>';
+        h += '</div></div>';
+        return h;
+      }
     }
 
-    var q = sess.questions[sess.qi];
-    h += '<div class="progress-meta" style="margin-bottom:10px"><span>سؤال ' + N(sess.qi + 1) + ' من ' + N(sess.questions.length) + '</span><span>' + N(sess.right) + ' صح</span></div>';
-    h += '<div class="bar" style="margin-bottom:16px"><i style="width:' + Math.round((sess.qi / sess.questions.length) * 100) + '%"></i></div>';
-    h += '<div class="card quiz-card">';
-    h += '<div class="quiz-q">' + esc(q.q) + '</div>';
-    if (q.sub) h += '<div class="quiz-sub">' + esc(q.sub) + '</div>';
-    if (q.audio) h += '<div class="quiz-audio">' + spk(q.audio) + '</div>';
-    q.opts.forEach(function (opt, i) {
-      var cls = 'opt';
-      if (sess.answered) {
-        if (i === q.a) cls += ' is-right';
-        else if (i === sess.pick) cls += ' is-wrong';
-      }
-      h += '<button class="' + cls + '" data-act="answer" data-i="' + i + '">' +
-        '<span class="key">' + 'أبجد'[i] + '</span><span class="' + (q.de ? 'de opt-de' : '') + '">' + esc(opt) + '</span></button>';
-    });
-    if (sess.answered) {
-      var ok = sess.pick === q.a;
-      h += '<div class="feedback ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✅ صح. ' : '❌ لأ، الصح: <b>' + esc(q.opts[q.a]) + '</b>. ') + (q.why ? esc(q.why) : '') + '</div>';
-      h += '<button class="btn btn-primary btn-block" style="margin-top:12px" data-act="nextq">' + (sess.qi + 1 < sess.questions.length ? 'السؤال اللي بعده' : 'شوف النتيجة') + '</button>';
+    if (sess.qi < sess.questions.length) {
+      var q = sess.questions[sess.qi];
+      h += '<div class="progress-meta" style="margin-bottom:10px"><span>سؤال ' + N(sess.qi + 1) + ' من ' + N(sess.questions.length) + '</span><span>' + N(sess.firstRight) + ' صح من أول مرة</span></div>';
+      h += '<div class="bar" style="margin-bottom:16px"><i style="width:' + Math.round((sess.qi / sess.questions.length) * 100) + '%"></i></div>';
+      h += quizBlock(q, 'ex');
     }
-    h += '</div>';
     return h;
   }
 
@@ -776,6 +855,57 @@
     return h;
   }
 
+  /* ---------------- قعدة مع ألماني ---------------- */
+  function startCheck(levelId) {
+    var lv = levelById(levelId);
+    var ex = window['EXAM_' + levelId];
+    var sec = null;
+    if (ex) ex.sections.forEach(function (s) { if (s.skill === 'listening') sec = s; });
+    if (!sec) { toast('القعدة للمستوى ده لسه بتتجهز'); return; }
+    sess = { kind: 'check', level: lv, items: shuffle(sec.items).slice(0, 8), i: 0, right: 0, answered: false, pick: -1 };
+    go({ name: 'check', level: levelId });
+  }
+
+  function renderCheck() {
+    if (!sess || sess.kind !== 'check') return renderHome();
+    var lv = sess.level;
+    var h = topbar('قعدة مع ألماني', lv.id + ' · فهم سماعي');
+    h += backRow('المسار', 'home');
+    if (sess.i >= sess.items.length) {
+      var pct = Math.round((sess.right / sess.items.length) * 100);
+      var verdict = pct >= 75 ? 'فاهم كويس — تقدر تقعد مع ألماني في مواضيع بسيطة زي دي.'
+        : pct >= 50 ? 'فاهم نص الكلام. كرر الحوارات والاستماع قبل ما تعدي المستوى.'
+        : 'لسه محتاج تدريب سماع. ابدأ بالحوارات وسمع كل جملة مرتين.';
+      progress.exams['check-' + lv.id] = { total: pct, at: Date.now() };
+      save();
+      h += '<div class="result-card"><div class="score-ring" style="--p:' + pct + '%"><b>' + N(sess.right) + '/' + N(sess.items.length) + '</b></div>';
+      h += '<h2>' + (pct >= 75 ? 'قعدة ناجحة 👏' : 'محتاج كمان شوية') + '</h2>';
+      h += '<p>' + esc(verdict) + '</p></div>';
+      h += '<button class="btn btn-primary btn-block" data-act="check" data-level="' + lv.id + '">قعدة تانية</button>';
+      h += '<button class="btn btn-ghost btn-block" data-act="dialogues" data-level="' + lv.id + '">ارجع للحوارات</button>';
+      return h;
+    }
+    var it = sess.items[sess.i];
+    h += '<div class="progress-meta" style="margin-bottom:10px"><span>سؤال ' + N(sess.i + 1) + ' من ' + N(sess.items.length) + '</span><span>' + N(sess.right) + ' صح</span></div>';
+    h += '<div class="bar" style="margin-bottom:16px"><i style="width:' + Math.round((sess.i / sess.items.length) * 100) + '%"></i></div>';
+    h += '<div class="card quiz-card">';
+    h += '<div class="quiz-kicker">اسمع من غير ما تشوف النص — زي الكلام الحقيقي</div>';
+    h += '<div class="quiz-q">' + esc(it.q) + '</div>';
+    h += '<div class="quiz-audio">' + spk(it.audio) + '</div>';
+    it.opts.forEach(function (opt, i) {
+      var cls = 'opt';
+      if (sess.answered) { if (i === it.a) cls += ' is-right'; else if (i === sess.pick) cls += ' is-wrong'; }
+      h += '<button class="' + cls + '" data-act="check-answer" data-i="' + i + '"><span class="key">' + 'أبجد'[i] + '</span><span>' + esc(opt) + '</span></button>';
+    });
+    if (sess.answered) {
+      var ok = sess.pick === it.a;
+      h += '<div class="feedback ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✅ صح. ' : '❌ لأ. ') + 'النص: <b>' + esc(it.audio) + '</b></div>';
+      h += '<button class="btn btn-primary btn-block" style="margin-top:12px" data-act="check-next">' + (sess.i + 1 < sess.items.length ? 'اللي بعده' : 'النتيجة') + '</button>';
+    }
+    h += '</div>';
+    return h;
+  }
+
   /* ---------------- level test ---------------- */
   function startTest(levelId) {
     var lv = levelById(levelId);
@@ -937,6 +1067,7 @@
     else if (view.name === 'exam-intro') html = renderExamIntro(view.level);
     else if (view.name === 'exam') html = renderExam();
     else if (view.name === 'exam-result') html = renderExamResult();
+    else if (view.name === 'check') html = renderCheck();
     else if (view.name === 'progress') html = renderProgress();
     else html = renderHome();
     document.getElementById('app').innerHTML = html;
@@ -959,6 +1090,7 @@
     if (act === 'level') { go({ name: 'level', level: lv }); return; }
     if (act === 'locked-level') { toast('المستوى ده مقفول — عدّي اختبار اللي قبله الأول.'); return; }
     if (act === 'lesson') { startLesson(lv, el.getAttribute('data-lesson')); return; }
+    if (act === 'start-gate') { sess.step = sess.gate.length ? 'gate' : 0; sess.gi = 0; render(); window.scrollTo(0, 0); return; }
     if (act === 'lesson-ex') { sess.step = 1; render(); window.scrollTo(0, 0); return; }
     if (act === 'test-locked') { toast('خلّص دروس المستوى الأول.'); return; }
     if (act === 'test') { startTest(lv); return; }
@@ -1019,29 +1151,45 @@
     }
     if (act === 'answer') {
       if (sess.answered) return;
-      var q = sess.questions[sess.qi];
+      var isGate = sess.step === 'gate';
+      var q = isGate ? sess.gate[sess.gi] : sess.questions[sess.qi];
       sess.pick = +el.getAttribute('data-i');
       sess.answered = true;
       var right = sess.pick === q.a;
-      if (right) sess.right++;
-      var sk = q.skill || (sess.kind === 'test' ? 'grammar' : 'grammar');
+      var sk = q.skill || 'grammar';
       addSkill(sess.level.id, sk, right);
       var m = (q.q || '').match(/«(.+?)»/);
       if (m) autoGrade(m[1], right);
+      if (right) { sess.right = (sess.right || 0) + 1; if (!isGate && sess.kind === 'lesson') sess.firstRight++; }
+      else { sess.errors++; (isGate ? sess.gateRedo : sess.redo).push(q); }
       render(); return;
     }
     if (act === 'nextq') {
-      sess.qi++; sess.answered = false; sess.pick = -1;
-      if (sess.kind === 'lesson' && sess.qi >= sess.questions.length) {
-        progress.done[sess.lesson.id] = true;
-        progress.last = sess.lesson.id;
-        save();
-      }
-      if (sess.kind === 'test' && sess.qi >= sess.questions.length) {
-        var sc = Math.round((sess.right / sess.questions.length) * 100);
-        progress.scores[sess.level.id] = sc;
-        if (sc >= PASS * 100) progress.tests[sess.level.id] = true;
-        save();
+      var wasGate = sess.step === 'gate';
+      var cur = wasGate ? sess.gate[sess.gi] : sess.questions[sess.qi];
+      var ok = sess.pick === (cur ? cur.a : -1);
+      sess.answered = false; sess.pick = -1;
+      if (wasGate) {
+        if (ok) sess.gi++;
+        if (sess.gi >= sess.gate.length) {
+          if (sess.gateRedo.length) { sess.gate = sess.gateRedo.slice(); sess.gateRedo = []; sess.gi = 0; }
+          else { sess.step = 0; sess.gi = 0; }
+        }
+      } else if (sess.kind === 'lesson') {
+        if (ok) sess.qi++;
+        if (sess.qi >= sess.questions.length && !sess.redo.length) {
+          progress.done[sess.lesson.id] = true; progress.last = sess.lesson.id; save();
+        }
+      } else if (sess.kind === 'check') {
+        sess.i++; sess.pick = -1;
+      } else {
+        sess.qi++;
+        if (sess.kind === 'test' && sess.qi >= sess.questions.length) {
+          var sc = Math.round((sess.right / sess.questions.length) * 100);
+          progress.scores[sess.level.id] = sc;
+          if (sc >= PASS * 100) progress.tests[sess.level.id] = true;
+          save();
+        }
       }
       render(); window.scrollTo(0, 0); return;
     }
@@ -1055,6 +1203,17 @@
       }
       return;
     }
+    if (act === 'check') { startCheck(lv || (currentLevel() || {}).id); return; }
+    if (act === 'check-answer') {
+      if (sess.answered) return;
+      sess.pick = +el.getAttribute('data-i');
+      sess.answered = true;
+      var cok = sess.pick === sess.items[sess.i].a;
+      if (cok) sess.right++;
+      addSkill(sess.level.id, 'listening', cok);
+      render(); return;
+    }
+    if (act === 'check-next') { sess.answered = false; sess.pick = -1; sess.i++; render(); window.scrollTo(0, 0); return; }
     if (act === 'progress') { go({ name: 'progress' }); return; }
   });
 
