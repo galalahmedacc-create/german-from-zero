@@ -1179,6 +1179,9 @@
       if (!v) return;
       h += '<div class="skill-row"><div class="skill-head"><span>' + esc(names[k]) + '</span><b>' + esc(v) + '</b></div></div>';
     });
+    if (d.skills && d.skills.speaking === undefined) {
+      h += '<div class="skill-row"><div class="skill-head"><span>الكلام</span><b>عينة</b></div></div>';
+    }
     h += '<p class="muted small" style="margin-top:10px">التقدير مبني على أسئلة بمستويات مختلفة. «تحت A1» يعني محتاج تبدأ من الحروف، ومش عيب — دي نقطة البداية الحقيقية.</p></div>';
 
     var errs = openErrors();
@@ -1201,14 +1204,18 @@
   function renderMistakes() {
     var errs = openErrors();
     var all = progress.errors || {};
-    var closed = 0;
-    Object.keys(all).forEach(function (k) { if (all[k].cleared) closed++; });
+    var closed = 0, seen = 0;
+    Object.keys(all).forEach(function (k) {
+      if (!all[k].hits) return;
+      seen++;
+      if (all[k].cleared) closed++;
+    });
     var h = topbar('أخطائي', 'اللي لسه بيتكرر عليك');
     h += backRow('الرئيسية', 'home');
     h += '<div class="card"><div class="stat-grid">' +
       '<div class="stat"><b>' + N(errs.length) + '</b><span>خطأ مفتوح</span></div>' +
       '<div class="stat"><b>' + N(closed) + '</b><span>خطأ اتقفل</span></div>' +
-      '<div class="stat"><b>' + N(Object.keys(all).length) + '</b><span>مرصود</span></div>' +
+      '<div class="stat"><b>' + N(seen) + '</b><span>مرصود</span></div>' +
       '</div><p class="muted small" style="margin-top:10px">الخطأ بيتقفل لما تنتجه صح ٣ مرات متفرقة. لو غلطت فيه تاني بيرجع مفتوح.</p></div>';
     if (!errs.length) {
       h += '<div class="card"><p class="muted small">مفيش أخطاء مفتوحة دلوقتي. اعمل اختبار المستوى أو ابدأ درس وهنرصد اللي بيتكرر.</p></div>';
