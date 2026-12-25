@@ -1163,7 +1163,8 @@
       if (!right && code) noteError(code, false, it.q);
       else if (right && code) noteError(code, true);
     });
-    progress.diag = { at: Date.now(), skills: out, count: items.length };
+    var prev = progress.diag && progress.diag.skills ? progress.diag.skills : null;
+    progress.diag = { at: Date.now(), skills: out, prev: prev, count: items.length };
     save();
     go({ name: 'diag-result' });
   }
@@ -1171,13 +1172,20 @@
   function renderDiagResult() {
     var d = progress.diag || { skills: {} };
     var names = { listening: 'الاستماع', reading: 'القراءة', grammar: 'القواعد', vocab: 'الكلمات', writing: 'الكتابة', speaking: 'الكلام' };
-    var h = topbar('نتيجة اختبار المستوى', 'خريطة مهاراتك');
+    var prevS = d.prev || null;
+    var LVORDER = ['تحت A1', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+    var h = topbar('نتيجة اختبار المستوى', prevS ? 'بعد الاختبار التاني' : 'خريطة مهاراتك');
     h += backRow('الرئيسية', 'home');
     h += '<div class="card"><h3>مستواك في كل مهارة</h3>';
     Object.keys(names).forEach(function (k) {
       var v = d.skills[k];
       if (!v) return;
-      h += '<div class="skill-row"><div class="skill-head"><span>' + esc(names[k]) + '</span><b>' + esc(v) + '</b></div></div>';
+      var move = '';
+      if (prevS && prevS[k] && prevS[k] !== v) {
+        var a1 = LVORDER.indexOf(prevS[k]), b1 = LVORDER.indexOf(v);
+        move = b1 > a1 ? ' <span class="cando-state ok">↑ من ' + esc(prevS[k]) + '</span>' : (b1 < a1 ? ' <span class="cando-state mid">↓ من ' + esc(prevS[k]) + '</span>' : '');
+      }
+      h += '<div class="skill-row"><div class="skill-head"><span>' + esc(names[k]) + '</span><b>' + esc(v) + move + '</b></div></div>';
     });
     if (d.skills && d.skills.speaking === undefined) {
       h += '<div class="skill-row"><div class="skill-head"><span>الكلام</span><b>عينة</b></div></div>';
