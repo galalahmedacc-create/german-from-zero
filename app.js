@@ -434,7 +434,8 @@
     var gw = got.split(' '), aw = normDe(accept[0]).split(' ');
     if (gw.length === aw.length) {
       for (var w = 0; w < aw.length; w++) {
-        if (gw[w] !== aw[w]) { why = 'الكلمة «' + aw[w] + '» مكتوبة عندك «' + gw[w] + '» — الكلمة الغلط بتغيّر الجملة كلها.'; break; }
+        var clean = function (x) { return x.replace(/^[^a-zäöüß0-9]+/, '').replace(/[^a-zäöüß0-9]+$/, ''); };
+        if (clean(gw[w]) !== clean(aw[w])) { why = 'الكلمة «' + clean(aw[w]) + '» مكتوبة عندك «' + clean(gw[w]) + '» — الكلمة الغلط بتغيّر الجملة كلها.'; break; }
       }
     } else {
       why = 'عدد الكلمات مختلف: إجابتك ' + gw.length + ' كلمة، والصح ' + aw.length + '.';
