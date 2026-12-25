@@ -4,6 +4,32 @@
 
   var LS = 'deutsch.progress.v3';
   var COURSE = window.COURSE || [];
+
+  /* haptics — quiet, only where the device supports it */
+  function haptic(kind) {
+    if (!navigator.vibrate) return;
+    try {
+      if (kind === 'ok') navigator.vibrate(12);
+      else if (kind === 'no') navigator.vibrate([14, 40, 14]);
+      else if (kind === 'done') navigator.vibrate([12, 50, 12, 50, 24]);
+      else navigator.vibrate(8);
+    } catch (e) {}
+  }
+
+  var installPrompt = null;
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    installPrompt = e;
+    var btn = document.getElementById('install-card');
+    if (btn) btn.hidden = false;
+  });
+  window.addEventListener('appinstalled', function () {
+    installPrompt = null;
+    toast('اتثبت على الشاشة');
+  });
   var PASS = 0.8;
   var DAY = 86400000;
 
@@ -205,6 +231,7 @@
     lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
     gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>',
+    download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>',
     mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>'
   };
 
@@ -249,6 +276,12 @@
     h += '<button class="quick" data-act="check" data-level="' + (lv ? lv.id : 'A1') + '"><span class="q-ic">🎧</span><span class="q-t">قعدة مع ألماني</span><span class="q-s">تفهم من غير نص</span></button>';
     h += '</div>';
 
+    if (!isStandalone()) {
+      h += '<button class="install-card" id="install-card" data-act="install">' +
+        '<span class="ic">' + ICON.download + '</span>' +
+        '<span class="txt"><b>ثبّت التطبيق على الشاشة</b><span>يفتح زي أي تطبيق، من غير شريط المتصفح، وبيشتغل من غير نت.</span></span>' +
+        '<span class="chev">' + ICON.chev + '</span></button>';
+    }
     h += '<button class="btn btn-soft btn-block" style="margin-top:10px" data-act="progress">تقدمي الحقيقي — مهارات مش عدّاد دروس</button>';
     h += '<div class="section-title" id="levels"><h2>المسار</h2><span>' + N(COURSE.length) + ' مستويات</span></div>';
     h += '<div class="level-list">';
@@ -1236,6 +1269,7 @@
       sess.pick = res.ok ? qw.a : -1;
       sess.answered = true;
       sess.writeWhy = res.why || '';
+      haptic(res.ok ? 'ok' : 'no');
       var skw = qw.skill || 'grammar';
       addSkill(sess.level.id, skw, res.ok);
       if (res.ok) { sess.right = (sess.right || 0) + 1; if (!isGateW && sess.kind === 'lesson') sess.firstRight++; }
@@ -1249,6 +1283,7 @@
       sess.pick = +el.getAttribute('data-i');
       sess.answered = true;
       var right = sess.pick === q.a;
+      haptic(right ? 'ok' : 'no');
       var sk = q.skill || 'grammar';
       addSkill(sess.level.id, sk, right);
       var m = (q.q || '').match(/«(.+?)»/);
@@ -1272,6 +1307,7 @@
         if (ok) sess.qi++;
         if (sess.qi >= sess.questions.length && !sess.redo.length) {
           progress.done[sess.lesson.id] = true; progress.last = sess.lesson.id; save();
+          haptic('done');
         }
       } else if (sess.kind === 'check') {
         sess.i++; sess.pick = -1;
@@ -1307,6 +1343,27 @@
       render(); return;
     }
     if (act === 'check-next') { sess.answered = false; sess.pick = -1; sess.pickText = ''; sess.writeWhy = ''; sess.i++; render(); window.scrollTo(0, 0); return; }
+    if (act === 'install') {
+      if (installPrompt) {
+        installPrompt.prompt();
+        var ch = installPrompt.userChoice;
+        if (ch && ch.then) ch.then(function () { installPrompt = null; });
+        return;
+      }
+      var sh = document.getElementById('sheet');
+      sh.querySelector('.sheet-title').textContent = 'ثبّت التطبيق على شاشتك';
+      sh.querySelector('.sheet-body').innerHTML =
+        '<p>التطبيق بيشتغل زي أي تطبيق على الموبايل: أيقونة على الشاشة، من غير شريط عناوين، وبدون نت بعد أول فتحة.</p>' +
+        '<ol>' +
+        '<li>افتح الصفحة في <b>Chrome</b> (لو فاتحها في متصفح تاني، انسخ اللينك وافتحه في Chrome).</li>' +
+        '<li>دوس على النقط التلاتة فوق على اليمين.</li>' +
+        '<li>اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</li>' +
+        '<li>أكد، وبعدها افتحه من الأيقونة.</li>' +
+        '</ol>' +
+        '<p style="margin-top:10px">في Brave: النقط التلاتة ← <b>Add to Home screen</b>.</p>';
+      sh.hidden = false;
+      return;
+    }
     if (act === 'progress') { go({ name: 'progress' }); return; }
   });
 
@@ -1320,6 +1377,11 @@
   if (window.speechSynthesis) {
     window.speechSynthesis.onvoiceschanged = function () { tts.voice = pickVoice(); };
     tts.voice = pickVoice();
+  }
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
   }
   window.addEventListener('beforeunload', function () { if (window.__timer) clearInterval(window.__timer); });
   window.addEventListener('scroll', function () {
