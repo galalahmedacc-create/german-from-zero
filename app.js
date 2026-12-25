@@ -42,7 +42,7 @@
 
   /* ---------------- storage ---------------- */
   function blank() {
-    return { done: {}, tests: {}, scores: {}, srs: {}, skills: {}, exams: {}, pron: {}, last: null, rate: 1 };
+    return { done: {}, tests: {}, scores: {}, srs: {}, skills: {}, exams: {}, pron: {}, last: null, rate: 1, errors: {}, diag: null };
   }
   function load() {
     try {
@@ -53,6 +53,7 @@
       b.done = p.done || {}; b.tests = p.tests || {}; b.scores = p.scores || {};
       b.srs = p.srs || {}; b.skills = p.skills || {}; b.exams = p.exams || {};
       b.pron = p.pron || {}; b.last = p.last || null;
+      b.errors = p.errors || {}; b.diag = p.diag || null;
       b.rate = typeof p.rate === 'number' ? p.rate : 1;
       return b;
     } catch (e) { return blank(); }
@@ -276,6 +277,18 @@
     h += '<button class="quick" data-act="check" data-level="' + (lv ? lv.id : 'A1') + '"><span class="q-ic">🎧</span><span class="q-t">قعدة مع ألماني</span><span class="q-s">تفهم من غير نص</span></button>';
     h += '</div>';
 
+    if (!progress.diag) {
+      h += '<button class="diag-card" data-act="diag-start">' +
+        '<span class="ic">◎</span>' +
+        '<span class="txt"><b>اعرف مستواك بدقة</b><span>اختبار ١٢ دقيقة بيطلّع مستواك في كل مهارة وقايمة أخطائك.</span></span>' +
+        '<span class="chev">' + ICON.chev + '</span></button>';
+    } else {
+      var openN = openErrors().length;
+      h += '<button class="diag-card" data-act="mistakes">' +
+        '<span class="ic">◎</span>' +
+        '<span class="txt"><b>أخطائي — ' + N(openN) + ' مفتوح</b><span>كل خطأ بيتقفل لما تنتجه صح ٣ مرات متفرقة.</span></span>' +
+        '<span class="chev">' + ICON.chev + '</span></button>';
+    }
     if (!isStandalone()) {
       h += '<button class="install-card" id="install-card" data-act="install">' +
         '<span class="ic">' + ICON.download + '</span>' +
@@ -1063,6 +1076,155 @@
   }
 
   /* ---------------- progress (honest skills) ---------------- */
+
+  /* ---------------- diagnostic ---------------- */
+  function renderDiagIntro() {
+    var h = topbar('اختبار المستوى', 'دقيق، ومبني على إجاباتك');
+    h += backRow('الرئيسية', 'home');
+    var d = window.DIAG;
+    h += '<div class="card"><h3>اختبار واحد، خريطة كاملة</h3>' +
+      '<p class="muted small">' + N(d.items.length) + ' سؤال في ست مهارات: استماع، قراءة، قواعد، كلمات، كتابة، وكلام. بياخد حوالي ' + N(d.minutes) + ' دقيقة لو ركزت.</p>' +
+      '<p class="muted small" style="margin-top:8px">' + esc(d.note) + '</p>' +
+      '<button class="btn btn-primary btn-block" style="margin-top:14px" data-act="diag-start">ابدأ الاختبار</button></div>';
+    h += '<div class="card"><h3>بيطلعلك إيه؟</h3><ul class="outline-list">' +
+      '<li>مستواك في كل مهارة لوحده (مش رقم واحد مبهم).</li>' +
+      '<li>قايمة أخطائك بأسمائها، وكل خطأ معاه الدليل من إجابتك.</li>' +
+      '<li>الخطأ بيفضل مفتوح لحد ما تنتجه صح ٣ مرات متفرقة.</li></ul></div>';
+    return h;
+  }
+
+  function renderDiag() {
+    if (!sess || sess.kind !== 'diag') return renderDiagIntro();
+    var items = window.DIAG.items, it = items[sess.i];
+    var h = topbar('اختبار المستوى', 'سؤال ' + N(sess.i + 1) + ' من ' + N(items.length));
+    h += '<div class="progress-meta" style="margin-bottom:10px"><span>' + esc((it && it.skill) ? it.skill : '') + '</span><span>' + N(Math.round((sess.i / items.length) * 100)) + '٪</span></div>';
+    h += '<div class="bar" style="margin-bottom:14px"><i style="width:' + Math.round((sess.i / items.length) * 100) + '%"></i></div>';
+    h += '<div class="card quiz-card">';
+    if (it.passage) h += '<div class="passage">' + esc(it.passage) + '</div>';
+    if (it.audio) h += '<div class="quiz-audio">' + spk(it.audio) + '</div>';
+    if (it.say) h += '<div class="sf-de">' + de(it.say) + '</div>';
+    h += '<div class="quiz-q">' + esc(it.q) + '</div>';
+    if (it.write) {
+      h += '<input class="write-in de" id="write-in" type="text" dir="ltr" placeholder="Schreib die Antwort…"' + (sess.answered ? ' disabled value="' + esc(sess.pickText || '') + '"' : '') + '>';
+      if (!sess.answered) h += '<button class="btn btn-primary btn-block" style="margin-top:10px" data-act="diag-write">صحّح</button>';
+    } else if (it.say) {
+      h += '<div class="sf-ctl"><button class="mic-btn" data-act="record" data-text="' + esc(it.say) + '">' + ICON.mic + '</button>' + spk(it.say) + '</div>';
+      if (!sess.answered) h += '<button class="btn btn-primary btn-block" style="margin-top:14px" data-act="diag-say">قلتها — كمّل</button>';
+    } else {
+      (it.opts || []).forEach(function (opt, i) {
+        var cls = 'opt';
+        if (sess.answered) {
+          if (i === it.a) cls += ' is-right';
+          else if (i === sess.pick) cls += ' is-wrong';
+        }
+        h += '<button class="' + cls + '" data-act="diag-answer" data-i="' + i + '"><span class="key">' + 'أبجد'[i] + '</span><span class="' + (it.de ? 'de opt-de' : '') + '">' + esc(opt) + '</span></button>';
+      });
+    }
+    if (sess.answered) {
+      var ok = sess.pick === it.a;
+      if (!it.say) {
+        h += '<div class="feedback ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✅ صح. ' : '❌ غلط. ') + (it.why ? esc(it.why) : '') + '</div>';
+      }
+      h += '<button class="btn btn-primary btn-block" style="margin-top:12px" data-act="diag-next">' + (sess.i + 1 >= items.length ? 'شوف النتيجة' : 'اللي بعده') + '</button>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  function diagFinish() {
+    var items = window.DIAG.items;
+    var bySkill = {};
+    items.forEach(function (it) {
+      var a = sess.answers[it.id];
+      if (a === undefined || a === null) return;
+      if (it.say) return;
+      bySkill[it.skill] = bySkill[it.skill] || {};
+      var lv = it.level;
+      bySkill[it.skill][lv] = bySkill[it.skill][lv] || { ok: 0, n: 0 };
+      bySkill[it.skill][lv].n++;
+      if (a === it.a) bySkill[it.skill][lv].ok++;
+    });
+    var levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+    var out = {};
+    Object.keys(bySkill).forEach(function (sk) {
+      var best = 'تحت A1';
+      levels.forEach(function (lv) {
+        var cell = bySkill[sk][lv];
+        if (cell && cell.n && cell.ok / cell.n >= 0.67) best = lv;
+      });
+      out[sk] = best;
+    });
+    /* errors with evidence */
+    items.forEach(function (it) {
+      var a = sess.answers[it.id];
+      if (a === undefined || a === null) return;
+      var right = it.say ? true : (a === it.a);
+      var code = it.err || tagErr(it);
+      if (!right && code) noteError(code, false, it.q);
+      else if (right && code) noteError(code, true);
+    });
+    progress.diag = { at: Date.now(), skills: out, count: items.length };
+    save();
+    go({ name: 'diag-result' });
+  }
+
+  function renderDiagResult() {
+    var d = progress.diag || { skills: {} };
+    var names = { listening: 'الاستماع', reading: 'القراءة', grammar: 'القواعد', vocab: 'الكلمات', writing: 'الكتابة', speaking: 'الكلام' };
+    var h = topbar('نتيجة اختبار المستوى', 'خريطة مهاراتك');
+    h += backRow('الرئيسية', 'home');
+    h += '<div class="card"><h3>مستواك في كل مهارة</h3>';
+    Object.keys(names).forEach(function (k) {
+      var v = d.skills[k];
+      if (!v) return;
+      h += '<div class="skill-row"><div class="skill-head"><span>' + esc(names[k]) + '</span><b>' + esc(v) + '</b></div></div>';
+    });
+    h += '<p class="muted small" style="margin-top:10px">التقدير مبني على أسئلة بمستويات مختلفة. «تحت A1» يعني محتاج تبدأ من الحروف، ومش عيب — دي نقطة البداية الحقيقية.</p></div>';
+
+    var errs = openErrors();
+    h += '<div class="card"><h3>أخطاؤك بالأسماء</h3>';
+    if (!errs.length) {
+      h += '<p class="muted small">مفيش أخطاء متكررة في الاختبار ده. لو لسه بتبدأ، الأخطاء هتظهر في الدروس.</p>';
+    } else {
+      errs.forEach(function (e) {
+        h += '<div class="trap-box" style="background:var(--red-soft);border:0"><b>' + esc(e.def ? e.def.ar : e.code) + '</b>' +
+          '<div class="small" style="margin-top:4px">' + (e.def ? e.def.fix : '') + '</div>' +
+          (e.ev.length ? '<div class="muted small" style="margin-top:6px">الدليل: ' + esc(e.ev[0]) + '</div>' : '') + '</div>';
+      });
+    }
+    h += '</div>';
+    h += '<button class="btn btn-primary btn-block" data-act="mistakes">أخطائي — تابعها</button>';
+    h += '<button class="btn btn-ghost btn-block" style="margin-top:8px" data-act="diag-start">أعد الاختبار</button>';
+    return h;
+  }
+
+  function renderMistakes() {
+    var errs = openErrors();
+    var all = progress.errors || {};
+    var closed = 0;
+    Object.keys(all).forEach(function (k) { if (all[k].cleared) closed++; });
+    var h = topbar('أخطائي', 'اللي لسه بيتكرر عليك');
+    h += backRow('الرئيسية', 'home');
+    h += '<div class="card"><div class="stat-grid">' +
+      '<div class="stat"><b>' + N(errs.length) + '</b><span>خطأ مفتوح</span></div>' +
+      '<div class="stat"><b>' + N(closed) + '</b><span>خطأ اتقفل</span></div>' +
+      '<div class="stat"><b>' + N(Object.keys(all).length) + '</b><span>مرصود</span></div>' +
+      '</div><p class="muted small" style="margin-top:10px">الخطأ بيتقفل لما تنتجه صح ٣ مرات متفرقة. لو غلطت فيه تاني بيرجع مفتوح.</p></div>';
+    if (!errs.length) {
+      h += '<div class="card"><p class="muted small">مفيش أخطاء مفتوحة دلوقتي. اعمل اختبار المستوى أو ابدأ درس وهنرصد اللي بيتكرر.</p></div>';
+    } else {
+      errs.forEach(function (e) {
+        h += '<div class="card"><div class="cando-head"><b>' + esc(e.def ? e.def.ar : e.code) + '</b>' +
+          '<span class="cando-state mid">' + N(e.hits) + ' مرة</span></div>' +
+          '<p class="small">' + (e.def ? e.def.fix : '') + '</p>' +
+          (e.ev.length ? '<p class="muted small" style="margin-top:6px">آخر دليل: ' + esc(e.ev[0]) + '</p>' : '') +
+          '<div class="progress-wrap" style="margin-top:10px"><div class="progress-meta"><span>نحو الإغلاق</span><span>' + N(e.streak) + ' / ٣</span></div><div class="bar"><i style="width:' + Math.min(100, (e.streak / 3) * 100) + '%"></i></div></div>' +
+          '</div>';
+      });
+    }
+    return h;
+  }
+
   function renderProgress() {
     var h = topbar('تقدمي', 'اللي بتقدر تعمله فعلًا');
     h += backRow('الرئيسية', 'home');
@@ -1155,6 +1317,58 @@
   }
 
   /* ---------------- router ---------------- */
+
+  /* ---------------- error tracking (the spine) ---------------- */
+  var ERR_RULES = [
+    { re: /\bmit\b|\bvon\b|\bbei\b|\bnach\b|\baus\b|\bzu\b|\bseit\b/i, code: 'dat_mit' },
+    { re: /\bden\b/i, code: 'akk_den' },
+    { re: /weil|dass\b|obwohl|damit|wenn\b/i, code: 'verb_end' },
+    { re: /Partizip|gegessen|gefahren|gemacht|gesprochen|hatte|bin ich/i, code: 'partizip' },
+    { re: /Adj|heiße Kaffee|gute|guten|kleine|große/i, code: 'adj_end' },
+    { re: /Konjunktiv|Könnten|hätte|würde/i, code: 'konj2' },
+    { re: /warten|denken an|interessieren|abhängen/i, code: 'prep_verb' },
+    { re: /Umlaut|ä|ö|ü/i, code: 'umlaut' },
+    { re: /\bie\b|\bei\b|Liebe|Wein|Zeit/i, code: 'ie_ei' },
+    { re: /\bch\b|Buch|ich\b/i, code: 'ch_sound' },
+    { re: /Tür|Tisch|Fenster|Mädchen|der |die |das /i, code: 'gender' },
+    { re: /Heute|Morgen|Verb|Position|arbeite ich/i, code: 'v2' },
+    { re: /kein|nicht/i, code: 'neg' }
+  ];
+  function tagErr(q) {
+    if (!q) return null;
+    if (q.err) return q.err;
+    var blob = (q.q || '') + ' ' + ((q.opts || []).join(' '));
+    for (var i = 0; i < ERR_RULES.length; i++) {
+      if (ERR_RULES[i].re.test(blob)) return ERR_RULES[i].code;
+    }
+    return null;
+  }
+  function noteError(code, ok, evidence) {
+    if (!code) return;
+    var e = progress.errors[code] || { hits: 0, streak: 0, cleared: false, ev: [] };
+    if (ok) {
+      e.streak = (e.streak || 0) + 1;
+      if (e.streak >= 3) e.cleared = true;
+    } else {
+      e.hits = (e.hits || 0) + 1;
+      e.streak = 0;
+      e.cleared = false;
+      if (evidence && e.ev.indexOf(evidence) === -1) e.ev = [evidence].concat(e.ev).slice(0, 3);
+    }
+    e.last = Date.now();
+    progress.errors[code] = e;
+    save();
+  }
+  function openErrors() {
+    var out = [];
+    Object.keys(progress.errors || {}).forEach(function (k) {
+      var e = progress.errors[k];
+      if (e.hits > 0 && !e.cleared) out.push({ code: k, hits: e.hits, streak: e.streak || 0, ev: e.ev || [], def: (window.ERRORS || {})[k] || null });
+    });
+    out.sort(function (a, b) { return b.hits - a.hits; });
+    return out;
+  }
+
   function go(v) { view = v; render(); window.scrollTo(0, 0); }
 
   function render() {
@@ -1174,6 +1388,10 @@
     else if (view.name === 'exam-result') html = renderExamResult();
     else if (view.name === 'check') html = renderCheck();
     else if (view.name === 'progress') html = renderProgress();
+    else if (view.name === 'diag-intro') html = renderDiagIntro();
+    else if (view.name === 'diag') html = renderDiag();
+    else if (view.name === 'diag-result') html = renderDiagResult();
+    else if (view.name === 'mistakes') html = renderMistakes();
     else html = renderHome();
     var appEl = document.getElementById('app');
     appEl.innerHTML = html;
@@ -1270,6 +1488,7 @@
       sess.answered = true;
       sess.writeWhy = res.why || '';
       haptic(res.ok ? 'ok' : 'no');
+      noteError(tagErr(qw), res.ok, qw.q);
       var skw = qw.skill || 'grammar';
       addSkill(sess.level.id, skw, res.ok);
       if (res.ok) { sess.right = (sess.right || 0) + 1; if (!isGateW && sess.kind === 'lesson') sess.firstRight++; }
@@ -1284,6 +1503,7 @@
       sess.answered = true;
       var right = sess.pick === q.a;
       haptic(right ? 'ok' : 'no');
+      noteError(tagErr(q), right, q.q);
       var sk = q.skill || 'grammar';
       addSkill(sess.level.id, sk, right);
       var m = (q.q || '').match(/«(.+?)»/);
@@ -1365,6 +1585,50 @@
       return;
     }
     if (act === 'progress') { go({ name: 'progress' }); return; }
+    if (act === 'mistakes') { go({ name: 'mistakes' }); return; }
+    if (act === 'diag-start') {
+      sess = { kind: 'diag', i: 0, answers: {}, pick: -1, pickText: '', answered: false };
+      go({ name: 'diag' });
+      return;
+    }
+    if (act === 'diag-answer') {
+      if (!sess || sess.answered) return;
+      var di = window.DIAG.items[sess.i];
+      sess.pick = +el.getAttribute('data-i');
+      sess.answered = true;
+      sess.answers[di.id] = sess.pick;
+      haptic(sess.pick === di.a ? 'ok' : 'no');
+      render(); return;
+    }
+    if (act === 'diag-write') {
+      if (!sess || sess.answered) return;
+      var dw = window.DIAG.items[sess.i];
+      var box2 = document.getElementById('write-in');
+      var val2 = box2 ? box2.value : '';
+      var r2 = checkWrite(val2, dw.accept || []);
+      sess.pickText = val2;
+      sess.pick = r2.ok ? dw.a : -1;
+      sess.answered = true;
+      sess.answers[dw.id] = sess.pick;
+      sess.writeWhy = r2.why || '';
+      haptic(r2.ok ? 'ok' : 'no');
+      render(); return;
+    }
+    if (act === 'diag-say') {
+      if (!sess || sess.answered) return;
+      var ds = window.DIAG.items[sess.i];
+      sess.pick = 0;
+      sess.answered = true;
+      sess.answers[ds.id] = 0;
+      render(); return;
+    }
+    if (act === 'diag-next') {
+      if (!sess) return;
+      sess.answered = false; sess.pick = -1; sess.pickText = '';
+      if (sess.i + 1 >= window.DIAG.items.length) { diagFinish(); return; }
+      sess.i++;
+      render(); window.scrollTo(0, 0); return;
+    }
   });
 
   document.addEventListener('click', function (e) {
