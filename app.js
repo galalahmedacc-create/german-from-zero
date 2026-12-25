@@ -705,7 +705,7 @@
         h += '<label class="check"><input type="checkbox" data-act="task-check" data-si="' + sess.si + '" data-i="' + i + '"> عملتها</label>';
         h += '</div>';
       });
-      h += '<button class="btn btn-primary btn-block" data-act="exam-next">القسم اللي بعده</button>';
+      h += '<button class="btn btn-primary btn-block" data-act="exam-next">' + (sess.si + 1 < sess.exam.sections.length ? 'القسم اللي بعده' : 'شوف النتيجة') + '</button>';
       return h;
     }
 
