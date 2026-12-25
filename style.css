@@ -456,3 +456,21 @@ ul{margin:0;padding:0;list-style:none}
 .sf-ar{font-size:14px;color:var(--ink-2)}
 .sf-ctl{display:flex;gap:10px;justify-content:center;align-items:center;margin:14px 0 6px}
 .mini-row{grid-template-columns:repeat(2,1fr)}
+
+/* ---- شرح فيه مشهد ولغز (B1 وما بعده) ---- */
+.grammar-hook{font-size:14.5px;color:var(--ink);line-height:1.9;margin-bottom:12px}
+.mini-scene{display:flex;flex-direction:column;gap:8px;margin:2px 0 16px;padding:12px;border-radius:14px;background:var(--bg-2)}
+.mini-scene .bubble{font-size:13.5px;padding:9px 11px;border-radius:14px;background:var(--surface);box-shadow:none;border:1px solid rgba(0,0,0,.05);max-width:92%}
+.mini-scene .bubble-wrap.right .bubble{background:var(--lilac-soft);border-color:var(--lilac-line)}
+.mini-scene .bubble-de{font-size:13.5px;line-height:1.7}
+.mini-scene .bubble-ar{font-size:12.5px;color:var(--ink-2);margin-top:5px;line-height:1.7}
+.mini-scene .bubble-ctl{margin-top:6px;display:flex;gap:6px}
+.bubble-name{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:3px}
+.notice{margin:12px 0;border:1px dashed var(--lilac-line);border-radius:12px;background:var(--lilac-soft);padding:10px 12px}
+.notice summary{font-size:13.5px;font-weight:700;color:var(--lilac);cursor:pointer;line-height:1.75}
+.notice-body{font-size:13.5px;color:var(--ink);line-height:1.95;margin-top:8px}
+.trap-box{margin:12px 0;padding:11px 13px;border-radius:12px;background:var(--yellow-soft);border:1px solid rgba(227,178,60,.35);font-size:13.5px;line-height:1.9}
+.grammar-after{margin-top:12px;font-size:13.5px;line-height:1.9;color:var(--ink-2);border-top:1px dashed rgba(0,0,0,.08);padding-top:10px}
+.write-in{width:100%;margin-top:10px;padding:13px 14px;border-radius:12px;border:1.5px solid var(--lilac-line);background:var(--surface);font-size:15px;color:var(--ink);font-family:inherit}
+.write-in:focus{outline:none;border-color:var(--lilac-2);box-shadow:0 0 0 3px rgba(142,127,196,.15)}
+.write-in:disabled{background:var(--bg-2);color:var(--ink-2)}
