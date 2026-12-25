@@ -449,3 +449,10 @@ ul{margin:0;padding:0;list-style:none}
 .note-box.lilac{background:var(--lilac-soft);color:var(--ink-2)}
 
 .back-btn{white-space:nowrap}
+
+.speak-first{padding:18px;text-align:center}
+.sf-de{font-size:24px;margin:10px 0 4px}
+.sf-de .de{font-size:24px}
+.sf-ar{font-size:14px;color:var(--ink-2)}
+.sf-ctl{display:flex;gap:10px;justify-content:center;align-items:center;margin:14px 0 6px}
+.mini-row{grid-template-columns:repeat(2,1fr)}
