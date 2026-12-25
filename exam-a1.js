@@ -1,0 +1,66 @@
+/* A1 — نموذج امتحان على شكل Goethe */
+window.EXAM_A1 = {
+  name: 'نموذج A1 — على شكل Goethe',
+  note: 'أربع أقسام زي الامتحان الحقيقي: Hören (استماع) · Lesen (قراءة) · Schreiben (كتابة) · Sprechen (كلام). المدة تقريبية على شكل الامتحان الرسمي، والتصحيح آلي للاستماع والقراءة بس.',
+  sections: [
+    {
+      skill: 'listening',
+      title: 'Hören — استماع',
+      minutes: 20,
+      intro: 'دوس على زرار الصوت واسمع الجملة، وبعدها اختار الإجابة الصح. زي الامتحان: اسمع مرة واحدة.',
+      items: [
+        { q: 'القطر لهامبورغ بيمشي الساعة كام؟', audio: 'Der Zug nach Hamburg fährt um neun Uhr fünfzehn von Gleis drei.', opts: ['٩:١٥', '٩:٥٠', '١٠:١٥'], a: 0 },
+        { q: 'كام تذكرة طلب؟', audio: 'Ich möchte zwei Fahrkarten nach Berlin, bitte.', opts: ['تذكرتين', 'تذكرة واحدة', 'تلات تذاكر'], a: 0 },
+        { q: 'الفطار بينتهي الساعة كام؟', audio: 'Das Frühstück ist von sieben bis zehn Uhr.', opts: ['١٠:٠٠', '٧:٠٠', '٩:٠٠'], a: 0 },
+        { q: 'الشقة في الدور الكام؟', audio: 'Meine Wohnung ist im dritten Stock, neben dem Supermarkt.', opts: ['التالت', 'الأول', 'التاني'], a: 0 },
+        { q: 'فيه مواعيد عند الدكتور النهارده؟', audio: 'Der Arzt hat heute leider keine Termine mehr.', opts: ['لأ، خلصت المواعيد', 'أيوه، بعد الضهر', 'أيوه، الصبح'], a: 0 },
+        { q: 'بيشتغل فين؟', audio: 'Ich heiße Markus Weber und arbeite bei einer Bank.', opts: ['بنك', 'مدرسة', 'مستشفى'], a: 0 }
+      ]
+    },
+    {
+      skill: 'reading',
+      title: 'Lesen — قراءة',
+      minutes: 25,
+      intro: 'اقرا النص القصير واختار الإجابة. زي الامتحان: مفيش قاموس.',
+      items: [
+        { q: 'المتحف بيقفل يوم إيه؟', passage: 'Liebe Gäste, das Museum ist am Montag geschlossen.', opts: ['الاتنين', 'الجمعة', 'الأحد'], a: 0 },
+        { q: 'يوم الأحد السوبر ماركت؟', passage: 'Supermarkt: Geöffnet von 8 bis 20 Uhr, Sonntag geschlossen.', opts: ['مقفول', 'مفتوح عادي', 'مفتوح نص اليوم'], a: 0 },
+        { q: 'كورس الألماني في قاعة كام؟', passage: 'Kurs Deutsch A1 beginnt am 5. September, 18 Uhr, Raum 204.', opts: ['٢٠٤', '٤٠٢', '٢٠'], a: 0 },
+        { q: 'ممنوع إيه؟', passage: 'Bitte nicht rauchen!', opts: ['التدخين', 'الأكل', 'الكلام'], a: 0 },
+        { q: 'الإيجار الشهري كام؟', passage: 'Wohnung: 2 Zimmer, 55 m², 600 Euro pro Monat, ab 1. Oktober frei.', opts: ['٦٠٠ يورو', '٥٥ يورو', '٢٠٠ يورو'], a: 0 },
+        { q: 'لازم تعمل إيه عند الدكتور كلاين؟', passage: 'Praxis Dr. Klein: Termine nur mit Anmeldung.', opts: ['تحجز ميعاد الأول', 'تدخل على طول', 'تكلم بعد الضهر بس'], a: 0 }
+      ]
+    },
+    {
+      skill: 'writing',
+      title: 'Schreiben — كتابة',
+      minutes: 20,
+      intro: 'اكتب في المساحة، وبعدها قارن بالإجابة النموذجية وقيّم نفسك. في الامتحان الحقيقي بتكتب على ورقة.',
+      tasks: [
+        {
+          ar: 'اكتب رسالة قصيرة لصاحب الشقة: عايز تشوف الشقة، واسأل عن الميعاد المناسب.',
+          de: 'Schreiben Sie eine kurze Nachricht an den Vermieter: Sie möchten die Wohnung sehen.',
+          minWords: 20,
+          checks: ['بدأت بتحية (Guten Tag / Hallo)', 'قلت عايز أشوف الشقة (Ich möchte die Wohnung sehen)', 'سألت عن ميعاد (Wann können wir uns treffen?)', 'ختمت بتحية (Viele Grüße)']
+        },
+        {
+          ar: 'اكتب ٣ جمل عن نفسك: اسمك، منين، وبتعمل إيه.',
+          de: 'Schreiben Sie drei Sätze über sich: Name, Herkunft, Beruf.',
+          minWords: 15,
+          checks: ['Ich heiße…', 'Ich komme aus…', 'Ich arbeite / Ich lerne…']
+        }
+      ]
+    },
+    {
+      skill: 'speaking',
+      title: 'Sprechen — كلام',
+      minutes: 15,
+      intro: 'اتكلم بصوت عالي، وبعدها اسمع الإجابة النموذجية وقارن. تقدر تستخدم المايك لو متاح.',
+      prompts: [
+        { ar: 'عرّف نفسك: اسمك، منين، وبتعمل إيه.', de: 'Stellen Sie sich vor.', model: 'Ich heiße Galal. Ich komme aus Ägypten. Ich lerne Deutsch und arbeite als Ingenieur.', modelAr: 'اسمي جلال. أنا من مصر. بتعلم ألماني وبشتغل مهندس.' },
+        { ar: 'اطلب قهوة وحاجة حلوة بأدب.', de: 'Bestellen Sie im Café.', model: 'Ich möchte einen Kaffee und ein Stück Kuchen, bitte.', modelAr: 'عايز قهوة وقطعة كيك لو سمحت.' },
+        { ar: 'اسأل حد عن شقته: فين؟ وكام الإيجار؟', de: 'Fragen Sie nach der Wohnung.', model: 'Wo ist die Wohnung? Wie viel kostet sie pro Monat?', modelAr: 'الشقة فين؟ وإيجارها كام في الشهر؟' }
+      ]
+    }
+  ]
+};
