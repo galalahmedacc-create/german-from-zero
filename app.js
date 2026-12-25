@@ -230,7 +230,7 @@
 
     h += '<section class="card hero">';
     h += '<h1>من صفر لألماني وحش</h1>';
-    h += '<p>الطريقة: تتكلم من أول يوم، وكل درس يبدأ بإنك تثبت إن اللي فات لسه معاك. غلطة بتتصحح بالمصري وتتكرر عليك لحد ما تعديها صح. المراجعة الذكية بترجّع اللي هتنساه، والحوارات بتخليك تسمع ألماني حقيقي.</p>';
+    h += '<p>تتكلم من أول يوم. كل درس يبدأ بتثبيت اللي فات، وغلطتك بتتصحح بالمصري وتتكرر عليك لحد ما تعديها صح.</p>';
     h += '<div class="hero-tags"><span class="pill">كلمات + قواعد</span><span class="pill yellow">حوارات</span><span class="pill green">مراجعة ذكية</span></div>';
     h += '<div class="progress-wrap"><div class="progress-meta"><span>تقدمك في الكورس</span><span>' + N(pct) + '٪</span></div><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
     if (nl) {
@@ -1142,7 +1142,11 @@
     else if (view.name === 'check') html = renderCheck();
     else if (view.name === 'progress') html = renderProgress();
     else html = renderHome();
-    document.getElementById('app').innerHTML = html;
+    var appEl = document.getElementById('app');
+    appEl.innerHTML = html;
+    appEl.classList.remove('view-in');
+    void appEl.offsetWidth;
+    appEl.classList.add('view-in');
     if (view.name === 'exam') tick();
   }
 
@@ -1318,5 +1322,9 @@
     tts.voice = pickVoice();
   }
   window.addEventListener('beforeunload', function () { if (window.__timer) clearInterval(window.__timer); });
+  window.addEventListener('scroll', function () {
+    var tb = document.querySelector('.topbar');
+    if (tb) tb.classList.toggle('is-scrolled', window.scrollY > 4);
+  }, { passive: true });
   render();
 })();
