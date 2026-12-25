@@ -1,0 +1,1074 @@
+/* الألماني من الصفر — app logic (vanilla JS, no build step) */
+(function () {
+  'use strict';
+
+  var LS = 'deutsch.progress.v3';
+  var COURSE = window.COURSE || [];
+  var PASS = 0.8;
+  var DAY = 86400000;
+
+  var progress = load();
+  var stack = [];
+  var view = { name: 'home' };
+  var sess = null;      // lesson/test/exam session
+  var review = null;    // SRS session
+  var tts = { rate: 1, voice: null, slow: 0.62 };
+
+  /* ---------------- storage ---------------- */
+  function blank() {
+    return { done: {}, tests: {}, scores: {}, srs: {}, skills: {}, exams: {}, pron: {}, last: null, rate: 1 };
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(LS);
+      if (!raw) return blank();
+      var p = JSON.parse(raw);
+      var b = blank();
+      b.done = p.done || {}; b.tests = p.tests || {}; b.scores = p.scores || {};
+      b.srs = p.srs || {}; b.skills = p.skills || {}; b.exams = p.exams || {};
+      b.pron = p.pron || {}; b.last = p.last || null;
+      b.rate = typeof p.rate === 'number' ? p.rate : 1;
+      return b;
+    } catch (e) { return blank(); }
+  }
+  function save() { try { localStorage.setItem(LS, JSON.stringify(progress)); } catch (e) {} }
+
+  /* ---------------- helpers ---------------- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  function N(v) { return String(v).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
+  function shuffle(a) {
+    var arr = a.slice();
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  function levelById(id) { for (var i = 0; i < COURSE.length; i++) if (COURSE[i].id === id) return COURSE[i]; return null; }
+  function levelIndex(id) { for (var i = 0; i < COURSE.length; i++) if (COURSE[i].id === id) return i; return -1; }
+  function levelUnlocked(lv) {
+    var i = levelIndex(lv.id);
+    if (i <= 0) return true;
+    return !!progress.tests[COURSE[i - 1].id];
+  }
+  function readyLessons(lv) { return (lv.lessons || []).length; }
+  function doneCount(lv) {
+    var n = 0; (lv.lessons || []).forEach(function (l) { if (progress.done[l.id]) n++; }); return n;
+  }
+  function allDone(lv) { var t = readyLessons(lv); return t > 0 && doneCount(lv) >= t; }
+  function levelPct(lv) { var t = readyLessons(lv); return t ? Math.round((doneCount(lv) / t) * 100) : 0; }
+  function nextLesson(lv) {
+    var ls = lv.lessons || [];
+    for (var i = 0; i < ls.length; i++) if (!progress.done[ls[i].id]) return ls[i];
+    return null;
+  }
+  function currentLevel() {
+    for (var i = 0; i < COURSE.length; i++) {
+      var lv = COURSE[i];
+      if (lv.status !== 'ready') return lv;
+      if (!progress.tests[lv.id]) return lv;
+    }
+    return COURSE[COURSE.length - 1];
+  }
+  function overallPct() {
+    var total = 0, done = 0;
+    COURSE.forEach(function (lv) { if (!readyLessons(lv)) return; total += readyLessons(lv); done += doneCount(lv); });
+    return total ? Math.round((done / total) * 100) : 0;
+  }
+  function lessonById(lv, id) {
+    var ls = lv.lessons || [];
+    for (var i = 0; i < ls.length; i++) if (ls[i].id === id) return ls[i];
+    return null;
+  }
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('on');
+    clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('on'); }, 2400);
+  }
+
+  /* ---------------- speech ---------------- */
+  function voices() { try { return window.speechSynthesis ? window.speechSynthesis.getVoices() : []; } catch (e) { return []; } }
+  function pickVoice() {
+    var vs = voices();
+    var best = null;
+    for (var i = 0; i < vs.length; i++) {
+      var v = vs[i];
+      if (!/^de(-|_)?/i.test(v.lang)) continue;
+      if (!best) best = v;
+      if (/Google|Premium|Enhanced|Siri|Anna|Markus|Petra/i.test(v.name)) best = v;
+    }
+    return best;
+  }
+  function speak(text, slow) {
+    if (!window.speechSynthesis) { toast('المتصفح ده مش بيدعم النطق'); return; }
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    var u = new SpeechSynthesisUtterance(String(text));
+    u.lang = 'de-DE';
+    var v = tts.voice || pickVoice();
+    if (v) { u.voice = v; tts.voice = v; }
+    u.rate = slow ? tts.slow : (progress.rate || 1);
+    u.pitch = 1;
+    window.speechSynthesis.speak(u);
+  }
+  function spk(text, extra) {
+    return '<span class="spk">' +
+      '<button class="speak" data-act="say" data-text="' + esc(text) + '" aria-label="اسمع">' + ICON.speaker + '</button>' +
+      '<button class="speak slow" data-act="say-slow" data-text="' + esc(text) + '" aria-label="ببطء">' + ICON.turtle + '</button>' +
+      (extra || '') + '</span>';
+  }
+  function de(text, cls) { return '<span class="de ' + (cls || '') + '">' + esc(text) + '</span>'; }
+
+  /* ---------------- spaced repetition (SM-2 lite) ---------------- */
+  function cardKey(word) { return 'w:' + word; }
+  function card(word) {
+    var k = cardKey(word);
+    if (!progress.srs[k]) progress.srs[k] = { due: 0, iv: 0, ease: 2.5, reps: 0, lapses: 0, seen: 0, ok: 0 };
+    return progress.srs[k];
+  }
+  function allWords() {
+    var out = [], seen = {};
+    COURSE.forEach(function (lv) {
+      (lv.lessons || []).forEach(function (l) {
+        (l.vocab || []).forEach(function (w) {
+          if (!w || !w.de || seen[w.de]) return;
+          seen[w.de] = 1;
+          out.push({ de: w.de, ar: w.ar, note: w.note, level: lv.id });
+        });
+      });
+    });
+    return out;
+  }
+  function dueCards(limit) {
+    var now = Date.now(), out = [];
+    allWords().forEach(function (w) {
+      var c = progress.srs[cardKey(w.de)];
+      if (!c || c.due <= now) out.push(w);
+    });
+    out.sort(function (a, b) {
+      var ca = progress.srs[cardKey(a.de)] || { due: 0 }, cb = progress.srs[cardKey(b.de)] || { due: 0 };
+      return ca.due - cb.due;
+    });
+    return limit ? out.slice(0, limit) : out;
+  }
+  function gradeWord(word, q) {
+    var c = card(word);
+    var now = Date.now();
+    c.seen = (c.seen || 0) + 1;
+    if (q === 0) {                       // تاني
+      c.lapses = (c.lapses || 0) + 1; c.iv = 0; c.ease = Math.max(1.3, c.ease - 0.25); c.due = now + 10 * 60000;
+    } else {
+      c.ok = (c.ok || 0) + 1;
+      if (q === 1) { c.ease = Math.max(1.3, c.ease - 0.15); c.iv = c.iv ? Math.max(1, Math.round(c.iv * 1.2)) : 1; }
+      else if (q === 2) { c.iv = c.iv ? Math.round(c.iv * c.ease) : 1; }
+      else { c.ease = Math.min(3.2, c.ease + 0.15); c.iv = c.iv ? Math.round(c.iv * c.ease * 1.3) : 2; }
+      c.reps = (c.reps || 0) + 1;
+      c.due = now + Math.min(c.iv, 180) * DAY;
+    }
+    save();
+  }
+  function autoGrade(word, correct) { if (word) gradeWord(word, correct ? 2 : 0); }
+
+  /* ---------------- skills ---------------- */
+  var SKILLS = [
+    { id: 'listening', ar: 'الاستماع', icon: '🎧' },
+    { id: 'reading', ar: 'القراءة', icon: '📖' },
+    { id: 'writing', ar: 'الكتابة', icon: '✍️' },
+    { id: 'speaking', ar: 'الكلام', icon: '🗣️' },
+    { id: 'grammar', ar: 'القواعد', icon: '🧩' }
+  ];
+  function skillBucket(level, skill) {
+    progress.skills[level] = progress.skills[level] || {};
+    progress.skills[level][skill] = progress.skills[level][skill] || { c: 0, t: 0 };
+    return progress.skills[level][skill];
+  }
+  function addSkill(level, skill, ok) {
+    var b = skillBucket(level, skill);
+    b.t++; if (ok) b.c++;
+    save();
+  }
+  function skillPct(level, skill) {
+    var b = (progress.skills[level] || {})[skill];
+    if (!b || !b.t) return null;
+    return Math.round((b.c / b.t) * 100);
+  }
+
+  /* ---------------- icons ---------------- */
+  var ICON = {
+    speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+    turtle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15c0-3 3.5-6 8-6s8 3 8 6"/><path d="M4 15h16"/><path d="M9 15V9"/><circle cx="18" cy="8" r="1.6"/><path d="M7 15v2M12 15v2M17 15v2"/></svg>',
+    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>',
+    mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>'
+  };
+
+  /* ---------------- shell ---------------- */
+  function topbar(title, sub) {
+    return '<div class="topbar">' +
+      '<button class="icon-btn" data-act="settings" aria-label="الإعدادات">' + ICON.gear + '</button>' +
+      '<div class="brand-text"><div class="brand-title">' + esc(title) + '</div><div class="brand-sub">' + esc(sub) + '</div></div>' +
+      '<div class="brand-mark">DE</div>' +
+      '</div>';
+  }
+  function backRow(label, act, extra) {
+    return '<div class="back-row"><button class="back-btn" data-act="' + act + '"' + (extra || '') + '>' + ICON.chev + ' ' + esc(label) + '</button></div>';
+  }
+
+  /* ---------------- home ---------------- */
+  function renderHome() {
+    var lv = currentLevel();
+    var nl = lv && lv.status === 'ready' ? nextLesson(lv) : null;
+    var pct = overallPct();
+    var due = dueCards().length;
+    var h = topbar('الألماني من الصفر', 'من A1 لـ C2 — بالعربي المصري');
+
+    h += '<section class="card hero">';
+    h += '<h1>من صفر لألماني وحش</h1>';
+    h += '<p>دروس قصيرة، حوارات حقيقية، مراجعة ذكية بترجع لك اللي هتنساه، تدريب نطق، وامتحان على شكل Goethe لكل مستوى.</p>';
+    h += '<div class="hero-tags"><span class="pill">كلمات + قواعد</span><span class="pill yellow">حوارات</span><span class="pill green">مراجعة ذكية</span></div>';
+    h += '<div class="progress-wrap"><div class="progress-meta"><span>تقدمك في الكورس</span><span>' + N(pct) + '٪</span></div><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+    if (nl) {
+      h += '<button class="btn btn-primary btn-block" data-act="lesson" data-level="' + lv.id + '" data-lesson="' + nl.id + '">كمّل: ' + esc(nl.title) + ' ←</button>';
+    } else if (lv && lv.status === 'ready' && allDone(lv)) {
+      h += '<button class="btn btn-yellow btn-block" data-act="test" data-level="' + lv.id + '">اختبار ' + esc(lv.id) + ' جاهز ←</button>';
+    } else {
+      h += '<button class="btn btn-soft btn-block" data-act="scroll-levels">شوف المسار</button>';
+    }
+    h += '</section>';
+
+    h += '<div class="quick-grid">';
+    h += '<button class="quick' + (due ? ' is-hot' : '') + '" data-act="review"><span class="q-ic">🔁</span><span class="q-t">مراجعة</span><span class="q-s">' + (due ? N(due) + ' كارت مستني' : 'مفيش حاجة مستنية') + '</span></button>';
+    h += '<button class="quick" data-act="dialogues" data-level="' + (lv ? lv.id : 'A1') + '"><span class="q-ic">💬</span><span class="q-t">حوارات</span><span class="q-s">مواقف حقيقية</span></button>';
+    h += '<button class="quick" data-act="pron" data-level="' + (lv ? lv.id : 'A1') + '"><span class="q-ic">🗣️</span><span class="q-t">النطق</span><span class="q-s">أصوات المصريين بتغلط فيها</span></button>';
+    h += '<button class="quick" data-act="exams"><span class="q-ic">📝</span><span class="q-t">امتحان</span><span class="q-s">على شكل Goethe</span></button>';
+    h += '</div>';
+
+    h += '<div class="section-title" id="levels"><h2>المسار</h2><span>' + N(COURSE.length) + ' مستويات</span></div>';
+    h += '<div class="level-list">';
+    COURSE.forEach(function (level) {
+      var unlocked = levelUnlocked(level);
+      var done = progress.tests[level.id];
+      var cls = 'level-card';
+      if (!unlocked || level.status !== 'ready') cls += ' is-locked';
+      if (done) cls += ' is-done';
+      var side = '';
+      if (done) side = '<span class="level-side ok">' + ICON.check + '</span>';
+      else if (level.status !== 'ready') side = '<span class="level-side soon">قريب</span>';
+      else if (!unlocked) side = '<span class="level-side">' + ICON.lock + '</span>';
+      else side = '<span class="level-side">' + N(levelPct(level)) + '٪</span>';
+      h += '<button class="' + cls + '" data-act="' + (unlocked || level.status !== 'ready' ? 'level' : 'locked-level') + '" data-level="' + level.id + '">' +
+        '<span class="level-badge">' + esc(level.id) + '</span>' +
+        '<span class="level-main"><span class="level-head"><b>' + esc(level.title) + '</b></span>' +
+        '<span class="muted small">' + esc(level.blurb) + '</span></span>' + side + '</button>';
+    });
+    h += '</div>';
+    h += '<div class="note-box lilac">درس واحد في اليوم كفاية. اسمع كل كلمة بصوت عالي، كررها، وخلّص التمارين. المراجعة الذكية بتفتكر لك الكلمات قبل ما تنساها.</div>';
+    h += '<div class="footer">الألماني من الصفر · صوت النطق من متصفح الموبايل</div>';
+    return h;
+  }
+
+  /* ---------------- level ---------------- */
+  function renderLevel(levelId) {
+    var level = levelById(levelId);
+    if (!level) return renderHome();
+    var unlocked = levelUnlocked(level);
+    var h = topbar(level.id + ' · ' + level.title, 'المستوى ' + N(levelIndex(level.id) + 1) + ' من ' + N(COURSE.length));
+    h += backRow('المسار', 'home');
+
+    h += '<section class="card">';
+    h += '<div class="level-head"><h2>' + esc(level.id) + ' — ' + esc(level.title) + '</h2></div>';
+    h += '<p class="muted">' + esc(level.blurb) + '</p>';
+    h += '<div class="hero-tags" style="margin-top:10px"><span class="pill">' + N(readyLessons(level)) + ' درس</span>' +
+      (level.status === 'ready' ? '<span class="pill green">المحتوى كامل</span>' : '<span class="pill yellow">المحتوى بيتجهز</span>') + '</div>';
+    h += '<div class="progress-wrap" style="margin-top:12px"><div class="progress-meta"><span>' + N(doneCount(level)) + ' من ' + N(readyLessons(level)) + ' دروس</span><span>' + N(levelPct(level)) + '٪</span></div><div class="bar"><i style="width:' + levelPct(level) + '%"></i></div></div>';
+    h += '</section>';
+
+    if (!unlocked) {
+      h += '<div class="note-box">' + ICON.lock + ' المستوى ده مقفول لحد ما تعدّي اختبار ' + esc(COURSE[levelIndex(level.id) - 1].id) + '.</div>';
+      return h;
+    }
+
+    if (level.status !== 'ready') {
+      h += '<div class="section-title"><h2>الخطة</h2><span>' + N((level.outline || []).length) + ' محاور</span></div>';
+      h += '<div class="card"><p>المحتوى ده لسه بيتجهز. دي الخطة اللي هيغطيه، وهيتفتح لما يبقى جاهز — مش هتلاقي دروس ناقصة أو تمارين فاضية.</p><ul class="outline-list">';
+      (level.outline || []).forEach(function (o) { h += '<li>' + esc(o) + '</li>'; });
+      h += '</ul></div>';
+      return h;
+    }
+
+    var dCount = (window['DIALOGUES_' + level.id] || []).length;
+    var pCount = (window['PRON_' + level.id] || []).length;
+    h += '<div class="mini-row">';
+    h += '<button class="mini" data-act="dialogues" data-level="' + level.id + '"><span>💬 حوارات</span><b>' + N(dCount) + '</b></button>';
+    h += '<button class="mini" data-act="pron" data-level="' + level.id + '"><span>🗣️ نطق</span><b>' + N(pCount) + '</b></button>';
+    h += '<button class="mini" data-act="exam" data-level="' + level.id + '"><span>📝 امتحان</span><b>' + N(level.id) + '</b></button>';
+    h += '</div>';
+
+    h += '<div class="section-title"><h2>الدروس</h2><span>' + N(doneCount(level)) + ' / ' + N(readyLessons(level)) + '</span></div>';
+    h += '<div class="lesson-list">';
+    var next = nextLesson(level);
+    (level.lessons || []).forEach(function (l, i) {
+      var isDone = progress.done[l.id];
+      var isNext = !isDone && next && next.id === l.id;
+      var cls = 'lesson-row' + (isDone ? ' is-done' : '') + (isNext ? ' is-next' : '');
+      h += '<button class="' + cls + '" data-act="lesson" data-level="' + level.id + '" data-lesson="' + l.id + '">' +
+        '<span class="lesson-num">' + (isDone ? ICON.check : N(i + 1)) + '</span>' +
+        '<span class="lesson-main"><span class="lesson-title">' + esc(l.title) + '</span>' +
+        '<span class="lesson-goal">' + esc(l.goal) + '</span></span>' +
+        '<span class="chev">' + ICON.chev + '</span></button>';
+    });
+    h += '</div>';
+
+    var canTest = allDone(level);
+    h += '<div class="card test-card">';
+    h += '<h3>' + (progress.tests[level.id] ? '✅ عدّيت اختبار ' + esc(level.id) : 'اختبار ' + esc(level.id)) + '</h3>';
+    h += '<p class="muted small">١٢ سؤال من دروس المستوى · النجاح ٨٠٪</p>';
+    h += '<button class="btn ' + (canTest ? 'btn-primary' : 'btn-soft') + ' btn-block" style="margin-top:12px" data-act="' + (canTest ? 'test' : 'test-locked') + '" data-level="' + level.id + '">' +
+      (canTest ? (progress.tests[level.id] ? 'أعيد الاختبار' : 'ابدأ الاختبار') : 'خلّص الدروس الأول') + '</button>';
+    h += '</div>';
+    return h;
+  }
+
+  /* ---------------- lesson ---------------- */
+  function startLesson(levelId, lessonId) {
+    var level = levelById(levelId), lesson = lessonById(level, lessonId);
+    if (!level || !lesson) return;
+    sess = { kind: 'lesson', level: level, lesson: lesson, step: 0, qi: 0, right: 0, answered: false, pick: -1, questions: (lesson.exercises || []).slice() };
+    go({ name: 'lesson', level: levelId, lesson: lessonId });
+  }
+
+  function renderLesson() {
+    if (!sess) return renderHome();
+    var level = sess.level, l = sess.lesson;
+    var h = topbar(l.id, level.id + ' · ' + level.title);
+    h += backRow('دروس ' + level.id, 'level', ' data-level="' + level.id + '"');
+
+    if (sess.step === 0) {
+      h += '<div class="card lesson-head-card">';
+      h += '<div class="lesson-kicker">الدرس ' + esc(l.id) + '</div>';
+      h += '<h2>' + esc(l.title) + '</h2>';
+      h += '<p class="lesson-goal-lg">' + esc(l.goal) + '</p>';
+      h += '</div>';
+
+      if (l.grammar) {
+        h += '<section class="card grammar-box">';
+        h += '<div class="grammar-kicker">📌 القاعدة</div>';
+        h += '<h3>' + esc(l.grammar.title) + '</h3>';
+        h += '<p>' + l.grammar.explain + '</p>';
+        h += '<div class="ex-list">';
+        (l.grammar.examples || []).forEach(function (ex) {
+          h += '<div class="ex-row"><div class="ex-main">' + de(ex.de) + '</div>' +
+            '<div class="ex-ar">' + esc(ex.ar) + '</div>' + spk(ex.de) + '</div>';
+        });
+        h += '</div></section>';
+      }
+
+      if ((l.vocab || []).length) {
+        h += '<div class="section-title"><h2>كلمات الدرس</h2><span>' + N(l.vocab.length) + '</span></div>';
+        h += '<div class="card vocab-list">';
+        l.vocab.forEach(function (w) {
+          h += '<div class="vocab-row"><div class="vocab-main">' + de(w.de) +
+            (w.note ? '<div class="vocab-note">' + esc(w.note) + '</div>' : '') +
+            '<div class="vocab-ar">' + esc(w.ar) + '</div></div>' + spk(w.de) + '</div>';
+        });
+        h += '</div>';
+      }
+
+      if ((l.phrases || []).length) {
+        h += '<div class="section-title"><h2>جمل تفيدك</h2><span>' + N(l.phrases.length) + '</span></div>';
+        h += '<div class="card ex-list">';
+        l.phrases.forEach(function (p) {
+          h += '<div class="ex-row"><div class="ex-main">' + de(p.de) + '</div><div class="ex-ar">' + esc(p.ar) + '</div>' + spk(p.de) + '</div>';
+        });
+        h += '</div>';
+      }
+
+      h += '<button class="btn btn-primary btn-block" style="margin-top:18px" data-act="lesson-ex">ابدأ التمارين (' + N(sess.questions.length) + ')</button>';
+      return h;
+    }
+
+    if (sess.qi >= sess.questions.length) {
+      var score = sess.questions.length ? Math.round((sess.right / sess.questions.length) * 100) : 0;
+      h += '<div class="result-card"><div class="score-ring" style="--p:' + score + '%"><b>' + N(score) + '</b></div>';
+      h += '<h2>' + (score >= 60 ? 'الدرس خلص 👏' : 'خلّصت الدرس') + '</h2>';
+      h += '<p>' + N(sess.right) + ' صح من ' + N(sess.questions.length) + '. ' + (score >= 60 ? 'الكلمات اتحفظت في المراجعة.' : 'الأحسن تعيد الدرس مرة قبل ما تكمّل.') + '</p>';
+      h += '<div class="result-actions">';
+      var ls = level.lessons, idx = -1;
+      ls.forEach(function (x, i) { if (x.id === l.id) idx = i; });
+      var nxt = idx + 1 < ls.length ? ls[idx + 1] : null;
+      if (nxt) h += '<button class="btn btn-primary btn-block" data-act="lesson" data-level="' + level.id + '" data-lesson="' + nxt.id + '">الدرس اللي بعده: ' + esc(nxt.title) + '</button>';
+      else h += '<button class="btn btn-yellow btn-block" data-act="level" data-level="' + level.id + '">ارجع للمستوى — اختباره جاهز</button>';
+      h += '<button class="btn btn-ghost btn-block" data-act="review">راجع كلمات الدرس دلوقتي</button>';
+      h += '<button class="btn btn-ghost btn-block" data-act="lesson" data-level="' + level.id + '" data-lesson="' + l.id + '">أعيد الدرس</button>';
+      h += '</div></div>';
+      return h;
+    }
+
+    var q = sess.questions[sess.qi];
+    h += '<div class="progress-meta" style="margin-bottom:10px"><span>سؤال ' + N(sess.qi + 1) + ' من ' + N(sess.questions.length) + '</span><span>' + N(sess.right) + ' صح</span></div>';
+    h += '<div class="bar" style="margin-bottom:16px"><i style="width:' + Math.round((sess.qi / sess.questions.length) * 100) + '%"></i></div>';
+    h += '<div class="card quiz-card">';
+    h += '<div class="quiz-q">' + esc(q.q) + '</div>';
+    if (q.sub) h += '<div class="quiz-sub">' + esc(q.sub) + '</div>';
+    if (q.audio) h += '<div class="quiz-audio">' + spk(q.audio) + '</div>';
+    q.opts.forEach(function (opt, i) {
+      var cls = 'opt';
+      if (sess.answered) {
+        if (i === q.a) cls += ' is-right';
+        else if (i === sess.pick) cls += ' is-wrong';
+      }
+      h += '<button class="' + cls + '" data-act="answer" data-i="' + i + '">' +
+        '<span class="key">' + 'أبجد'[i] + '</span><span class="' + (q.de ? 'de opt-de' : '') + '">' + esc(opt) + '</span></button>';
+    });
+    if (sess.answered) {
+      var ok = sess.pick === q.a;
+      h += '<div class="feedback ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✅ صح. ' : '❌ لأ، الصح: <b>' + esc(q.opts[q.a]) + '</b>. ') + (q.why ? esc(q.why) : '') + '</div>';
+      h += '<button class="btn btn-primary btn-block" style="margin-top:12px" data-act="nextq">' + (sess.qi + 1 < sess.questions.length ? 'السؤال اللي بعده' : 'شوف النتيجة') + '</button>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  /* ---------------- SRS review ---------------- */
+  function startReview() {
+    var q = dueCards(20);
+    if (!q.length) { toast('مفيش كروت مستنية — كل حاجة محفوظة 👌'); }
+    review = { queue: q, i: 0, revealed: false, right: 0 };
+    go({ name: 'review' });
+  }
+
+  function renderReview() {
+    var h = topbar('مراجعة', 'اللي هتنساه، بنرجّعه لك');
+    h += backRow('الرئيسية', 'home');
+    if (!review) review = { queue: dueCards(20), i: 0, revealed: false, right: 0 };
+
+    if (!review.queue.length) {
+      h += '<div class="card"><h3>مفيش مراجعة دلوقتي</h3><p class="muted">الكروت بترجع لوحدها في وقتها. خلّص درس جديد وهتلاقي كروت مستنية.</p></div>';
+      h += '<button class="btn btn-primary btn-block" data-act="home">ارجع للرئيسية</button>';
+      return h;
+    }
+    if (review.i >= review.queue.length) {
+      var total = review.queue.length;
+      h += '<div class="result-card"><div class="score-ring" style="--p:' + Math.round((review.right / total) * 100) + '%"><b>' + N(total) + '</b></div>';
+      h += '<h2>خلصت المراجعة ✅</h2>';
+      h += '<p>' + N(total) + ' كارت. اللي قلت عليه «تاني» هيرجع لك بعد شوية، والباقي بعد أيام.</p>';
+      h += '<div class="result-actions">';
+      h += '<button class="btn btn-primary btn-block" data-act="home">ارجع للرئيسية</button>';
+      h += '<button class="btn btn-ghost btn-block" data-act="review-again">مراجعة تانية</button>';
+      h += '</div></div>';
+      return h;
+    }
+
+    var w = review.queue[review.i];
+    var c = progress.srs[cardKey(w.de)] || {};
+    h += '<div class="progress-meta" style="margin-bottom:10px"><span>كارت ' + N(review.i + 1) + ' من ' + N(review.queue.length) + '</span><span>' + esc(w.level) + '</span></div>';
+    h += '<div class="bar" style="margin-bottom:16px"><i style="width:' + Math.round((review.i / review.queue.length) * 100) + '%"></i></div>';
+    h += '<div class="card srs-card">';
+    h += '<div class="srs-word">' + de(w.de) + '</div>';
+    h += '<div class="srs-speak">' + spk(w.de) + '</div>';
+    if (review.revealed) {
+      h += '<div class="srs-ar">' + esc(w.ar) + '</div>';
+      if (w.note) h += '<div class="srs-note">' + esc(w.note) + '</div>';
+      if (c.reps) h += '<div class="srs-meta">شفتها ' + N(c.seen || 1) + ' مرة · قعدتها ' + N(c.iv || 0) + ' يوم</div>';
+      h += '<div class="srs-grades">';
+      h += '<button class="grade g0" data-act="grade" data-q="0">تاني</button>';
+      h += '<button class="grade g1" data-act="grade" data-q="1">صعب</button>';
+      h += '<button class="grade g2" data-act="grade" data-q="2">كويس</button>';
+      h += '<button class="grade g3" data-act="grade" data-q="3">سهل</button>';
+      h += '</div>';
+    } else {
+      h += '<button class="btn btn-primary btn-block" style="margin-top:18px" data-act="reveal">اعرض المعنى</button>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  /* ---------------- dialogues ---------------- */
+  function renderDialogues(levelId) {
+    var level = levelById(levelId) || COURSE[0];
+    var list = window['DIALOGUES_' + level.id] || [];
+    var h = topbar('حوارات ' + level.id, 'مواقف حقيقية');
+    h += backRow('المسار', 'home');
+    if (!list.length) {
+      h += '<div class="card"><p>حوارات المستوى ده لسه بتتجهز.</p></div>';
+      return h;
+    }
+    h += '<div class="section-title"><h2>مواقف</h2><span>' + N(list.length) + '</span></div>';
+    h += '<div class="lesson-list">';
+    list.forEach(function (d, i) {
+      var done = progress.done[d.id];
+      h += '<button class="lesson-row' + (done ? ' is-done' : '') + '" data-act="dialogue" data-level="' + level.id + '" data-id="' + d.id + '">' +
+        '<span class="lesson-num">' + (done ? ICON.check : N(i + 1)) + '</span>' +
+        '<span class="lesson-main"><span class="lesson-title">' + esc(d.title) + '</span>' +
+        '<span class="lesson-goal">' + esc(d.scene) + '</span></span>' +
+        '<span class="chev">' + ICON.chev + '</span></button>';
+    });
+    h += '</div>';
+    return h;
+  }
+
+  function startDialogue(levelId, id) {
+    var level = levelById(levelId);
+    var list = window['DIALOGUES_' + levelId] || [];
+    var d = null;
+    list.forEach(function (x) { if (x.id === id) d = x; });
+    if (!d) return;
+    sess = { kind: 'dialogue', level: level, d: d, showAll: false, answered: false, pick: -1 };
+    go({ name: 'dialogue', level: levelId, id: id });
+  }
+
+  function renderDialogue() {
+    if (!sess || !sess.d) return renderHome();
+    var d = sess.d, level = sess.level;
+    var h = topbar(d.title, level.id + ' · حوار');
+    h += backRow('الحوارات', 'dialogues', ' data-level="' + level.id + '"');
+    h += '<div class="card dialogue-scene"><div class="scene-kicker">الموقف</div><p>' + esc(d.scene) + '</p></div>';
+
+    h += '<div class="card dialogue">';
+    (d.lines || []).forEach(function (ln, i) {
+      var side = ln.who === 'A' ? 'left' : 'right';
+      h += '<div class="bubble-wrap ' + side + '">';
+      h += '<div class="bubble"><div class="bubble-de">' + de(ln.de) + '</div>';
+      if (sess.showAll) h += '<div class="bubble-ar">' + esc(ln.ar) + '</div>';
+      else h += '<button class="bubble-tap" data-act="reveal-line" data-i="' + i + '">اضغط للترجمة</button>';
+      h += '<div class="bubble-ctl">' + spk(ln.de) + '</div>';
+      h += '</div></div>';
+    });
+    h += '</div>';
+
+    h += '<button class="btn btn-soft btn-block" data-act="toggle-tr" style="margin-bottom:14px">' + (sess.showAll ? 'خبّي الترجمة' : 'اظهر الترجمة كلها') + '</button>';
+
+    if (d.q) {
+      var q = d.q;
+      h += '<div class="card quiz-card">';
+      h += '<div class="quiz-kicker">سؤال فهم</div>';
+      h += '<div class="quiz-q">' + esc(q.q) + '</div>';
+      q.opts.forEach(function (opt, i) {
+        var cls = 'opt';
+        if (sess.answered) {
+          if (i === q.a) cls += ' is-right';
+          else if (i === sess.pick) cls += ' is-wrong';
+        }
+        h += '<button class="' + cls + '" data-act="dialogue-answer" data-i="' + i + '"><span class="key">' + 'أبجد'[i] + '</span><span class="' + (q.de ? 'de opt-de' : '') + '">' + esc(opt) + '</span></button>';
+      });
+      if (sess.answered) {
+        var ok = sess.pick === q.a;
+        h += '<div class="feedback ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✅ صح. ' : '❌ لأ، الصح: <b>' + esc(q.opts[q.a]) + '</b>. ') + (q.why ? esc(q.why) : '') + '</div>';
+        h += '<button class="btn btn-primary btn-block" style="margin-top:12px" data-act="dialogues" data-level="' + level.id + '">خلصت الحوار</button>';
+      }
+      h += '</div>';
+    }
+    return h;
+  }
+
+  /* ---------------- pronunciation ---------------- */
+  function renderPronList(levelId) {
+    var level = levelById(levelId) || COURSE[0];
+    var list = window['PRON_' + level.id] || [];
+    var h = topbar('النطق ' + level.id, 'الأصوات اللي بتغلط فيها');
+    h += backRow('المسار', 'home');
+    if (!list.length) { h += '<div class="card"><p>تدريب النطق للمستوى ده لسه بيتجهز.</p></div>'; return h; }
+    h += '<div class="lesson-list" style="margin-top:6px">';
+    list.forEach(function (p, i) {
+      var done = progress.pron[p.id];
+      h += '<button class="lesson-row' + (done ? ' is-done' : '') + '" data-act="pron-open" data-level="' + level.id + '" data-id="' + p.id + '">' +
+        '<span class="lesson-num">' + (done ? ICON.check : N(i + 1)) + '</span>' +
+        '<span class="lesson-main"><span class="lesson-title">' + esc(p.title) + '</span>' +
+        '<span class="lesson-goal">' + esc(p.focus) + '</span></span><span class="chev">' + ICON.chev + '</span></button>';
+    });
+    h += '</div>';
+    return h;
+  }
+
+  function renderPron(levelId, id) {
+    var list = window['PRON_' + levelId] || [], p = null;
+    list.forEach(function (x) { if (x.id === id) p = x; });
+    if (!p) return renderHome();
+    var h = topbar(p.title, levelId + ' · نطق');
+    h += backRow('تدريب النطق', 'pron', ' data-level="' + levelId + '"');
+
+    h += '<div class="card pron-card"><div class="scene-kicker">الصوت</div><h3>' + esc(p.title) + '</h3><p>' + p.explain + '</p></div>';
+
+    if ((p.pairs || []).length) {
+      h += '<div class="section-title"><h2>فرّق بينهم</h2><span>' + N(p.pairs.length) + '</span></div>';
+      h += '<div class="card">';
+      p.pairs.forEach(function (pr) {
+        h += '<div class="pair-row"><div class="pair"><span class="pair-w">' + de(pr.a) + '</span>' + spk(pr.a) + '</div>' +
+          '<div class="pair-vs">مقابل</div>' +
+          '<div class="pair"><span class="pair-w">' + de(pr.b) + '</span>' + spk(pr.b) + '</div></div>' +
+          '<div class="pair-ar">' + esc(pr.ar) + '</div>';
+      });
+      h += '</div>';
+    }
+
+    h += '<div class="section-title"><h2>كرّر معايا</h2><span>' + N((p.items || []).length) + '</span></div>';
+    h += '<div class="card">';
+    (p.items || []).forEach(function (it) {
+      h += '<div class="drill-row"><div class="drill-main"><div class="drill-de">' + de(it.de) + '</div>' +
+        '<div class="drill-hint">' + esc(it.hint) + '</div></div>' + spk(it.de) +
+        '<button class="mic-btn" data-act="record" data-text="' + esc(it.de) + '">' + ICON.mic + '</button></div>';
+    });
+    h += '</div>';
+    h += '<button class="btn btn-primary btn-block" data-act="pron-done" data-level="' + levelId + '" data-id="' + id + '">خلصت التدريب</button>';
+    h += '<div class="note-box lilac">المايك بيشتغل في Chrome وSafari. لو مش شغال عندك، اسمع الجملة بصوت عالي وكررها ٣ مرات — ده بيفرق فعلًا.</div>';
+    return h;
+  }
+
+  /* ---------------- exams (Goethe-shaped practice) ---------------- */
+  function renderExams() {
+    var h = topbar('امتحانات', 'تدريب على شكل Goethe');
+    h += backRow('الرئيسية', 'home');
+    h += '<div class="note-box">دي نماذج تدريب على شكل امتحانات Goethe (Hören · Lesen · Schreiben · Sprechen)، مش امتحان رسمي ومعتمدة من معهد Goethe. الهدف إنك تتعوّد على الشكل والوقت.</div>';
+    h += '<div class="lesson-list" style="margin-top:10px">';
+    COURSE.forEach(function (lv) {
+      var ex = window['EXAM_' + lv.id];
+      var res = progress.exams[lv.id];
+      var locked = !levelUnlocked(lv);
+      h += '<button class="lesson-row' + (res ? ' is-done' : '') + (locked ? ' is-locked' : '') + '" data-act="exam" data-level="' + lv.id + '">' +
+        '<span class="lesson-num">' + esc(lv.id) + '</span>' +
+        '<span class="lesson-main"><span class="lesson-title">' + esc(ex ? ex.name : 'نموذج ' + lv.id) + '</span>' +
+        '<span class="lesson-goal">' + (res ? 'آخر نتيجة: ' + N(res.total) + '٪' : (ex ? '٤ أقسام زي الامتحان' : 'بيتجهز')) + '</span></span>' +
+        '<span class="chev">' + (locked ? ICON.lock : ICON.chev) + '</span></button>';
+    });
+    h += '</div>';
+    return h;
+  }
+
+  function renderExamIntro(levelId) {
+    var lv = levelById(levelId), ex = window['EXAM_' + levelId];
+    var h = topbar('امتحان ' + levelId, 'على شكل Goethe');
+    h += backRow('الامتحانات', 'exams');
+    if (!ex) { h += '<div class="card"><p>نموذج المستوى ده لسه بيتجهز.</p></div>'; return h; }
+    h += '<div class="card"><h3>' + esc(ex.name) + '</h3><p class="muted small">' + esc(ex.note || '') + '</p>';
+    h += '<ul class="outline-list">';
+    ex.sections.forEach(function (s) {
+      h += '<li><b>' + esc(s.title) + '</b> — ' + N(s.minutes) + ' دقيقة</li>';
+    });
+    h += '</ul>';
+    h += '<button class="btn btn-primary btn-block" style="margin-top:14px" data-act="exam-start" data-level="' + levelId + '">ابدأ الامتحان</button>';
+    h += '</div>';
+    return h;
+  }
+
+  function startExam(levelId) {
+    var lv = levelById(levelId), ex = window['EXAM_' + levelId];
+    if (!ex) return;
+    sess = { kind: 'exam', level: lv, exam: ex, si: 0, answers: {}, taskDone: {}, results: {}, deadline: 0 };
+    go({ name: 'exam', level: levelId });
+    startSection();
+  }
+
+  function startSection() {
+    var s = sess.exam.sections[sess.si];
+    sess.deadline = Date.now() + s.minutes * 60000;
+    if (window.__timer) clearInterval(window.__timer);
+    window.__timer = setInterval(tick, 1000);
+    tick();
+  }
+  function tick() {
+    var el = document.getElementById('timer');
+    if (!el || !sess || sess.kind !== 'exam') { if (window.__timer) clearInterval(window.__timer); return; }
+    var left = Math.max(0, sess.deadline - Date.now());
+    var m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
+    el.textContent = N(m) + ':' + N(('0' + s).slice(-2));
+    el.classList.toggle('is-low', left < 60000);
+    if (left <= 0) { clearInterval(window.__timer); finishSection(); }
+  }
+
+  function renderExam() {
+    if (!sess || sess.kind !== 'exam') return renderExams();
+    var s = sess.exam.sections[sess.si];
+    var h = topbar('امتحان ' + sess.level.id, s.title);
+    h += '<div class="exam-head"><div class="exam-sec">قسم ' + N(sess.si + 1) + ' من ' + N(sess.exam.sections.length) + '</div>' +
+      '<div class="timer" id="timer">--:--</div></div>';
+
+    if (s.intro) h += '<div class="note-box">' + esc(s.intro) + '</div>';
+
+    if (s.skill === 'writing' || s.skill === 'speaking') {
+      (s.tasks || s.prompts || []).forEach(function (t, i) {
+        h += '<div class="card task-card">';
+        h += '<div class="quiz-kicker">' + (s.skill === 'writing' ? 'مهمة كتابة' : 'مهمة كلام') + ' ' + N(i + 1) + '</div>';
+        h += '<p>' + esc(t.ar) + '</p>';
+        if (t.de) h += '<div class="task-de">' + de(t.de) + '</div>';
+        if (s.skill === 'writing') {
+          h += '<textarea class="task-input" rows="4" placeholder="اكتب هنا بالألماني…"></textarea>';
+        } else {
+          h += '<div class="task-model"><button class="btn btn-soft btn-sm" data-act="model" data-si="' + sess.si + '" data-i="' + i + '">شوف الإجابة النموذجية</button>' +
+            '<div class="model-box" id="model-' + i + '" hidden></div>' + spk(t.model || '') + '</div>';
+        }
+        h += '<label class="check"><input type="checkbox" data-act="task-check" data-si="' + sess.si + '" data-i="' + i + '"> عملتها</label>';
+        h += '</div>';
+      });
+      h += '<button class="btn btn-primary btn-block" data-act="exam-next">القسم اللي بعده</button>';
+      return h;
+    }
+
+    h += '<div class="card">';
+    (s.items || []).forEach(function (it, i) {
+      var pick = sess.answers[sess.si + ':' + i];
+      h += '<div class="exam-item">';
+      h += '<div class="quiz-q">' + N(i + 1) + '. ' + esc(it.q) + '</div>';
+      if (it.passage) h += '<div class="passage">' + esc(it.passage) + '</div>';
+      if (it.audio) h += '<div class="quiz-audio">' + spk(it.audio) + '</div>';
+      it.opts.forEach(function (opt, oi) {
+        h += '<button class="opt' + (pick === oi ? ' is-pick' : '') + '" data-act="exam-answer" data-si="' + sess.si + '" data-i="' + i + '" data-o="' + oi + '">' +
+          '<span class="key">' + 'أبجد'[oi] + '</span><span class="' + (it.de ? 'de opt-de' : '') + '">' + esc(opt) + '</span></button>';
+      });
+      h += '</div>';
+    });
+    h += '</div>';
+    h += '<button class="btn btn-primary btn-block" data-act="exam-next">' + (sess.si + 1 < sess.exam.sections.length ? 'القسم اللي بعده' : 'شوف النتيجة') + '</button>';
+    return h;
+  }
+
+  function finishSection() {
+    if (!sess || sess.kind !== 'exam') return;
+    var s = sess.exam.sections[sess.si];
+    var c = 0, t = 0;
+    (s.items || []).forEach(function (it, i) {
+      t++;
+      if (sess.answers[sess.si + ':' + i] === it.a) c++;
+    });
+    sess.results[s.skill] = { c: c, t: t };
+    if (t) addSkill(sess.level.id, s.skill, c / t >= 0.6);
+    if (window.__timer) clearInterval(window.__timer);
+  }
+
+  function nextSection() {
+    finishSection();
+    if (sess.si + 1 < sess.exam.sections.length) {
+      sess.si++;
+      render();
+      startSection();
+    } else {
+      renderExamResult();
+    }
+  }
+
+  function renderExamResult() {
+    var h = topbar('نتيجة الامتحان', sess.level.id);
+    var rows = '', cAll = 0, tAll = 0;
+    SKILLS.forEach(function (sk) {
+      var r = sess.results[sk.id];
+      if (!r || !r.t) return;
+      cAll += r.c; tAll += r.t;
+      var pct = Math.round((r.c / r.t) * 100);
+      rows += '<div class="skill-row"><div class="skill-head"><span>' + sk.icon + ' ' + sk.ar + '</span><b>' + N(pct) + '٪</b></div>' +
+        '<div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+    });
+    var total = tAll ? Math.round((cAll / tAll) * 100) : 0;
+    progress.exams[sess.level.id] = { total: total, at: Date.now() };
+    save();
+    h += '<div class="result-card"><div class="score-ring" style="--p:' + total + '%"><b>' + N(total) + '</b></div>';
+    h += '<h2>' + (total >= 60 ? 'شكل حلو 👏' : 'محتاج جولة كمان') + '</h2>';
+    h += '<p class="muted">ده تدريب على شكل الامتحان، مش نتيجة رسمية. ' + N(cAll) + ' صح من ' + N(tAll) + ' في الأقسام اللي فيها تصحيح.</p>';
+    h += '</div>';
+    h += '<div class="card">' + rows + '<div class="note-box lilac" style="margin-top:12px">الكتابة والكلام مش بيتصححوا آليًا. قيّم نفسك من الإجابات النموذجية، وده اللي بيبني مهارة حقيقية.</div></div>';
+    h += '<button class="btn btn-primary btn-block" data-act="exam-start" data-level="' + sess.level.id + '">جرّب تاني</button>';
+    h += '<button class="btn btn-ghost btn-block" data-act="exams">كل الامتحانات</button>';
+    sess = null;
+    return h;
+  }
+
+  /* ---------------- level test ---------------- */
+  function startTest(levelId) {
+    var lv = levelById(levelId);
+    var pool = [];
+    (lv.lessons || []).forEach(function (l) {
+      (l.exercises || []).forEach(function (e) { pool.push(e); });
+    });
+    var qs = shuffle(pool).slice(0, 12);
+    sess = { kind: 'test', level: lv, questions: qs, qi: 0, right: 0, answered: false, pick: -1 };
+    go({ name: 'test', level: levelId });
+  }
+
+  function renderTest() {
+    if (!sess || sess.kind !== 'test') return renderHome();
+    var level = sess.level;
+    var h = topbar('اختبار ' + level.id, '١٢ سؤال · النجاح ٨٠٪');
+    h += backRow('رجوع للمستوى', 'level', ' data-level="' + level.id + '"');
+    if (sess.qi >= sess.questions.length) {
+      var score = Math.round((sess.right / sess.questions.length) * 100);
+      var passed = score >= PASS * 100;
+      var next = COURSE[levelIndex(level.id) + 1];
+      h += '<div class="result-card"><div class="score-ring" style="--p:' + score + '%"><b>' + N(score) + '</b></div>';
+      h += '<h2>' + (passed ? 'عدّيت! 🎉' : 'لسه محتاج مرة كمان') + '</h2>';
+      h += '<p>' + N(sess.right) + ' صح من ' + N(sess.questions.length) + '. ' +
+        (passed ? (next ? 'المستوى ' + next.id + ' اتفتح.' : 'مبروك — خلّصت المسار كله من A1 لـ C2 🎓') : 'لازم ١٠ صح من ١٢ عشان تفتح ' + (next ? next.id : 'اللي بعده') + '.') + '</p>';
+      h += '<div class="result-actions">';
+      if (passed && next) h += '<button class="btn btn-primary btn-block" data-act="level" data-level="' + next.id + '">افتح ' + esc(next.id) + ' — ' + esc(next.title) + '</button>';
+      if (passed && !next) h += '<button class="btn btn-yellow btn-block" data-act="home">ارجع للمسار — الكورس خلص 🎉</button>';
+      h += '<button class="btn btn-ghost btn-block" data-act="test" data-level="' + level.id + '">' + (passed ? 'أعيد الاختبار' : 'جرّب تاني') + '</button>';
+      h += '<button class="btn btn-ghost btn-block" data-act="level" data-level="' + level.id + '">ارجع للدروس</button>';
+      h += '</div></div>';
+      return h;
+    }
+    var q = sess.questions[sess.qi];
+    h += '<div class="progress-meta" style="margin-bottom:10px"><span>سؤال ' + N(sess.qi + 1) + ' من ' + N(sess.questions.length) + '</span><span>' + N(sess.right) + ' صح</span></div>';
+    h += '<div class="bar" style="margin-bottom:16px"><i style="width:' + Math.round((sess.qi / sess.questions.length) * 100) + '%"></i></div>';
+    h += '<div class="card quiz-card"><div class="quiz-q">' + esc(q.q) + '</div>';
+    q.opts.forEach(function (opt, i) {
+      var cls = 'opt';
+      if (sess.answered) { if (i === q.a) cls += ' is-right'; else if (i === sess.pick) cls += ' is-wrong'; }
+      h += '<button class="' + cls + '" data-act="answer" data-i="' + i + '"><span class="key">' + 'أبجد'[i] + '</span><span class="' + (q.de ? 'de opt-de' : '') + '">' + esc(opt) + '</span></button>';
+    });
+    if (sess.answered) {
+      var ok = sess.pick === q.a;
+      h += '<div class="feedback ' + (ok ? 'ok' : 'no') + '">' + (ok ? '✅ صح. ' : '❌ لأ، الصح: <b>' + esc(q.opts[q.a]) + '</b>. ') + (q.why ? esc(q.why) : '') + '</div>';
+      h += '<button class="btn btn-primary btn-block" style="margin-top:12px" data-act="nextq">' + (sess.qi + 1 < sess.questions.length ? 'السؤال اللي بعده' : 'شوف النتيجة') + '</button>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  /* ---------------- progress (honest skills) ---------------- */
+  function renderProgress() {
+    var h = topbar('تقدمي', 'اللي بتقدر تعمله فعلًا');
+    h += backRow('الرئيسية', 'home');
+    h += '<div class="card"><h3>المهارات</h3><p class="muted small">النسب دي من إجاباتك الحقيقية في التمارين والحوارات والامتحانات — مش من دروس اتفتحت.</p>';
+    var any = false;
+    COURSE.forEach(function (lv) {
+      var rows = '';
+      SKILLS.forEach(function (sk) {
+        var p = skillPct(lv.id, sk.id);
+        if (p === null) return;
+        any = true;
+        rows += '<div class="skill-row"><div class="skill-head"><span>' + sk.icon + ' ' + sk.ar + '</span><b>' + N(p) + '٪</b></div><div class="bar"><i style="width:' + p + '%"></i></div></div>';
+      });
+      if (rows) h += '<div class="skill-block"><div class="skill-level">' + esc(lv.id) + ' — ' + esc(lv.title) + '</div>' + rows + '</div>';
+    });
+    if (!any) h += '<p class="muted">لسه مفيش بيانات. ابدأ درس وهتلاقي الأرقام بتتحرك.</p>';
+    h += '</div>';
+
+    var srs = progress.srs || {};
+    var known = 0, learning = 0, total = allWords().length;
+    Object.keys(srs).forEach(function (k) {
+      if (srs[k].iv >= 7) known++; else if (srs[k].seen) learning++;
+    });
+    h += '<div class="card"><h3>الكلمات</h3>' +
+      '<div class="stat-grid">' +
+      '<div class="stat"><b>' + N(known) + '</b><span>محفوظة</span></div>' +
+      '<div class="stat"><b>' + N(learning) + '</b><span>بتتثبت</span></div>' +
+      '<div class="stat"><b>' + N(dueCards().length) + '</b><span>مستنية مراجعة</span></div>' +
+      '<div class="stat"><b>' + N(total) + '</b><span>إجمالي الكلمات</span></div>' +
+      '</div></div>';
+
+    var canDo = window['CANDO'] || {};
+    var canRows = '';
+    COURSE.forEach(function (lv) {
+      var list = canDo[lv.id];
+      if (!list || !list.length) return;
+      var passed = !!progress.tests[lv.id];
+      var started = doneCount(lv) > 0;
+      var state = passed ? 'مكتمل' : (started ? 'شغال عليه' : 'لسه');
+      canRows += '<div class="cando-block"><div class="cando-head"><b>' + esc(lv.id) + '</b><span class="cando-state ' + (passed ? 'ok' : started ? 'mid' : '') + '">' + state + '</span></div><ul class="outline-list">';
+      list.forEach(function (c) { canRows += '<li>' + esc(c) + '</li>'; });
+      canRows += '</ul></div>';
+    });
+    if (canRows) h += '<div class="card"><h3>بتقدر تعمل إيه</h3>' + canRows + '</div>';
+    return h;
+  }
+
+  /* ---------------- settings ---------------- */
+  function openSettings() {
+    var sheet = document.getElementById('sheet');
+    sheet.querySelector('.sheet-title').textContent = 'الإعدادات';
+    var vs = voices().filter(function (v) { return /^de/i.test(v.lang); });
+    var vname = tts.voice ? tts.voice.name : (pickVoice() ? pickVoice().name : 'مفيش صوت ألماني متاح');
+    sheet.querySelector('.sheet-body').innerHTML =
+      '<p><b>سرعة النطق العادية:</b> ' + (progress.rate >= 1 ? 'عادي' : 'بطيء') + '</p>' +
+      '<button class="btn btn-soft btn-block" style="margin:8px 0 14px" data-act="speed">غيّر لـ ' + (progress.rate >= 1 ? 'بطيء' : 'عادي') + '</button>' +
+      '<p><b>الصوت المستخدم:</b> ' + esc(vname) + '</p>' +
+      '<p class="muted small">' + N(vs.length) + ' صوت ألماني متاح على الجهاز. جودة النطق من نظام الموبايل نفسه.</p>' +
+      '<p style="margin-top:14px"><b>تثبيت على الموبايل:</b></p>' +
+      '<ol><li>افتح اللينك في Chrome.</li><li>دوس على النقط التلاتة.</li><li>اختار «إضافة إلى الشاشة الرئيسية».</li></ol>' +
+      '<p style="margin-top:12px"><b>تقدمك:</b> ' + N(overallPct()) + '٪ من الكورس · ' + N(Object.keys(progress.done).length) + ' درس مكتمل</p>' +
+      '<button class="btn btn-ghost btn-block" style="margin-top:12px;color:var(--red)" data-act="reset">امسح التقدم وابدأ من الأول</button>';
+    sheet.hidden = false;
+  }
+
+  /* ---------------- microphone compare ---------------- */
+  function norm(s) {
+    return String(s || '').toLowerCase()
+      .replace(/[äÄ]/g, 'a').replace(/[öÖ]/g, 'o').replace(/[üÜ]/g, 'u').replace(/ß/g, 'ss')
+      .replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function listen(target) {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { toast('المايك مش مدعوم في المتصفح ده — اسمع وكرر بصوت عالي'); return; }
+    var rec = new SR();
+    rec.lang = 'de-DE';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    toast('اتكلم دلوقتي…');
+    rec.onresult = function (e) {
+      var said = e.results[0][0].transcript || '';
+      var a = norm(said).split(' '), b = norm(target).split(' ');
+      var hit = b.filter(function (w) { return a.indexOf(w) >= 0; }).length;
+      var pct = Math.round((hit / Math.max(1, b.length)) * 100);
+      if (pct >= 70) toast('كويس جدًا — ' + N(pct) + '٪ مطابق 👍');
+      else toast('سمعت: «' + said + '» — حاول تاني، ركّز على الصوت');
+    };
+    rec.onerror = function () { toast('المايك مش شغال — اسمح بالوصول للمايك'); };
+    try { rec.start(); } catch (e) {}
+  }
+
+  /* ---------------- router ---------------- */
+  function go(v) { view = v; render(); window.scrollTo(0, 0); }
+
+  function render() {
+    var html = '';
+    if (view.name === 'home') html = renderHome();
+    else if (view.name === 'level') html = renderLevel(view.level);
+    else if (view.name === 'lesson') html = renderLesson();
+    else if (view.name === 'test') html = renderTest();
+    else if (view.name === 'review') html = renderReview();
+    else if (view.name === 'dialogues') html = renderDialogues(view.level);
+    else if (view.name === 'dialogue') html = renderDialogue();
+    else if (view.name === 'pron') html = renderPronList(view.level);
+    else if (view.name === 'pron-open') html = renderPron(view.level, view.id);
+    else if (view.name === 'exams') html = renderExams();
+    else if (view.name === 'exam-intro') html = renderExamIntro(view.level);
+    else if (view.name === 'exam') html = renderExam();
+    else if (view.name === 'exam-result') html = renderExamResult();
+    else if (view.name === 'progress') html = renderProgress();
+    else html = renderHome();
+    document.getElementById('app').innerHTML = html;
+    if (view.name === 'exam') tick();
+  }
+
+  /* ---------------- events ---------------- */
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+    var lv = el.getAttribute('data-level');
+
+    if (act === 'say') { speak(el.getAttribute('data-text'), false); return; }
+    if (act === 'say-slow') { speak(el.getAttribute('data-text'), true); return; }
+    if (act === 'record') { listen(el.getAttribute('data-text')); return; }
+    if (act === 'settings') { openSettings(); return; }
+    if (act === 'home') { sess = null; go({ name: 'home' }); return; }
+    if (act === 'scroll-levels') { var t = document.getElementById('levels'); if (t) t.scrollIntoView({ behavior: 'smooth' }); return; }
+    if (act === 'level') { go({ name: 'level', level: lv }); return; }
+    if (act === 'locked-level') { toast('المستوى ده مقفول — عدّي اختبار اللي قبله الأول.'); return; }
+    if (act === 'lesson') { startLesson(lv, el.getAttribute('data-lesson')); return; }
+    if (act === 'lesson-ex') { sess.step = 1; render(); window.scrollTo(0, 0); return; }
+    if (act === 'test-locked') { toast('خلّص دروس المستوى الأول.'); return; }
+    if (act === 'test') { startTest(lv); return; }
+    if (act === 'review') { startReview(); return; }
+    if (act === 'review-again') { startReview(); return; }
+    if (act === 'reveal') { review.revealed = true; render(); return; }
+    if (act === 'grade') {
+      var w = review.queue[review.i];
+      gradeWord(w.de, +el.getAttribute('data-q'));
+      if (+el.getAttribute('data-q') >= 2) review.right++;
+      review.i++; review.revealed = false; render(); window.scrollTo(0, 0);
+      return;
+    }
+    if (act === 'dialogues') { go({ name: 'dialogues', level: lv || (currentLevel() || {}).id }); return; }
+    if (act === 'dialogue') { startDialogue(lv, el.getAttribute('data-id')); return; }
+    if (act === 'reveal-line') {
+      var i = +el.getAttribute('data-i');
+      var ln = sess.d.lines[i];
+      el.outerHTML = '<div class="bubble-ar">' + esc(ln.ar) + '</div>';
+      return;
+    }
+    if (act === 'toggle-tr') { sess.showAll = !sess.showAll; render(); return; }
+    if (act === 'dialogue-answer') {
+      if (sess.answered) return;
+      var pick = +el.getAttribute('data-i');
+      sess.pick = pick; sess.answered = true;
+      var ok = pick === sess.d.q.a;
+      addSkill(sess.level.id, 'listening', ok);
+      if (ok) { progress.done[sess.d.id] = true; save(); }
+      render(); return;
+    }
+    if (act === 'pron') { go({ name: 'pron', level: lv || (currentLevel() || {}).id }); return; }
+    if (act === 'pron-open') { go({ name: 'pron-open', level: lv, id: el.getAttribute('data-id') }); return; }
+    if (act === 'pron-done') {
+      progress.pron[el.getAttribute('data-id')] = true;
+      addSkill(lv, 'speaking', true); save();
+      toast('اتسجل التدريب 👍'); go({ name: 'pron', level: lv }); return;
+    }
+    if (act === 'exams') { go({ name: 'exams' }); return; }
+    if (act === 'exam') { go({ name: 'exam-intro', level: lv }); return; }
+    if (act === 'exam-start') { startExam(lv); return; }
+    if (act === 'exam-answer') {
+      sess.answers[el.getAttribute('data-si') + ':' + el.getAttribute('data-i')] = +el.getAttribute('data-o');
+      render(); return;
+    }
+    if (act === 'exam-next') { nextSection(); if (sess) { render(); window.scrollTo(0, 0); } return; }
+    if (act === 'model') {
+      var si = +el.getAttribute('data-si'), mi = +el.getAttribute('data-i');
+      var task = sess.exam.sections[si].prompts[mi];
+      var box = document.getElementById('model-' + mi);
+      if (box) { box.hidden = !box.hidden; box.innerHTML = '<div class="ex-ar">' + esc(task.modelAr || '') + '</div><div class="model-de">' + de(task.model || '') + '</div>'; }
+      return;
+    }
+    if (act === 'task-check') {
+      sess.taskDone[el.getAttribute('data-si') + ':' + el.getAttribute('data-i')] = el.checked;
+      if (el.checked) addSkill(sess.level.id, sess.exam.sections[+el.getAttribute('data-si')].skill, true);
+      return;
+    }
+    if (act === 'answer') {
+      if (sess.answered) return;
+      var q = sess.questions[sess.qi];
+      sess.pick = +el.getAttribute('data-i');
+      sess.answered = true;
+      var right = sess.pick === q.a;
+      if (right) sess.right++;
+      var sk = q.skill || (sess.kind === 'test' ? 'grammar' : 'grammar');
+      addSkill(sess.level.id, sk, right);
+      var m = (q.q || '').match(/«(.+?)»/);
+      if (m) autoGrade(m[1], right);
+      render(); return;
+    }
+    if (act === 'nextq') {
+      sess.qi++; sess.answered = false; sess.pick = -1;
+      if (sess.kind === 'lesson' && sess.qi >= sess.questions.length) {
+        progress.done[sess.lesson.id] = true;
+        progress.last = sess.lesson.id;
+        save();
+      }
+      if (sess.kind === 'test' && sess.qi >= sess.questions.length) {
+        var sc = Math.round((sess.right / sess.questions.length) * 100);
+        progress.scores[sess.level.id] = sc;
+        if (sc >= PASS * 100) progress.tests[sess.level.id] = true;
+        save();
+      }
+      render(); window.scrollTo(0, 0); return;
+    }
+    if (act === 'speed') {
+      progress.rate = progress.rate >= 1 ? 0.7 : 1; save();
+      toast('السرعة اتغيرت'); openSettings(); return;
+    }
+    if (act === 'reset') {
+      if (confirm('هتمسح كل التقدم والمراجعة. متأكد؟')) {
+        progress = blank(); save(); document.getElementById('sheet').hidden = true; go({ name: 'home' });
+      }
+      return;
+    }
+    if (act === 'progress') { go({ name: 'progress' }); return; }
+  });
+
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-act="close-sheet"]') || e.target.classList.contains('sheet')) {
+      document.getElementById('sheet').hidden = true;
+    }
+  });
+
+  /* ---------------- boot ---------------- */
+  if (window.speechSynthesis) {
+    window.speechSynthesis.onvoiceschanged = function () { tts.voice = pickVoice(); };
+    tts.voice = pickVoice();
+  }
+  window.addEventListener('beforeunload', function () { if (window.__timer) clearInterval(window.__timer); });
+  render();
+})();
