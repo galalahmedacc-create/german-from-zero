@@ -670,3 +670,24 @@ svg{display:block}
   backdrop-filter:blur(10px);
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* install card */
+.install-card{
+  display:flex;align-items:center;gap:var(--s3);
+  width:100%;margin-top:var(--s3);
+  padding:var(--s3) var(--s4);
+  border-radius:var(--r-card);
+  background:var(--fill);
+  text-align:start;
+  transition:transform 140ms var(--ease-ios),opacity 140ms linear;
+}
+.install-card:active{transform:scale(.985);opacity:.92}
+.install-card .ic{
+  width:34px;height:34px;flex:0 0 34px;border-radius:9px;
+  display:grid;place-items:center;
+  background:var(--accent);color:#fff;
+}
+.install-card .ic svg{width:18px;height:18px}
+.install-card .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.install-card .txt b{font-size:var(--fs-subhead);font-weight:600;letter-spacing:-.2px}
+.install-card .txt span{font-size:var(--fs-caption);color:var(--label-2);line-height:1.4}
