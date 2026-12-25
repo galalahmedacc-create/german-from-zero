@@ -3,44 +3,63 @@ window.LESSONS_A1 = (window.LESSONS_A1 || []).concat([
   {
     id: 'A1.7',
     title: 'الأرقام والوقت والمواعيد',
-    goal: 'تقول الأرقام والساعة واليوم، وتفهم ميعاد بالظبط.',
+    goal: 'تقول الساعة واليوم، وتفهم ميعاد بالظبط من غير ما تتأخر.',
     grammar: {
-      title: 'الساعة الألمانية: halb و Viertel',
-      explain: 'الأرقام: eins، zwei، drei، vier، fünf، sechs، sieben، acht، neun، zehn، elf، zwölf، ثم dreizehn لـ neunzehn، وبعدها zwanzig، einundzwanzig (واحد وعشرين)، dreißig، hundert. الساعة: <b>Es ist acht Uhr</b> = الساعة تمانية. لكن خد بالك من فخ كبير: <b>halb neun</b> معناها <b>٨:٣٠</b> مش ٩:٣٠ — الألماني بيقول «نص الطريق لتسعة». و<b>Viertel nach acht</b> = ٨:١٥، و<b>Viertel vor neun</b> = ٨:٤٥. وبنقول <b>um acht Uhr</b> (الساعة تمانية) و<b>am Montag</b> (يوم الاتنين).',
+      kicker: '😅 غلطة · «halb neun» اللي بتخليك تتأخر ساعة',
+      hook: 'ميعادك الساعة ٨:٣٠. الألماني قالك <b>halb neun</b>، وإنت فهمت تسعة، ورحت ٩:٠٠. المشكلة إن <b>halb</b> في الألماني بتبص للساعة اللي جاية، مش اللي فاتت.',
+      scene: [
+        { who: 'A', name: 'الموظفة', de: 'Ihr Termin ist um halb neun.', ar: 'ميعادك الساعة ٨:٣٠.' },
+        { who: 'B', name: 'إنت', de: 'Um neun, gut.', ar: 'الساعة تسعة، تمام.' },
+        { who: 'A', name: 'الموظفة', de: 'Nein, um halb neun — also acht Uhr dreißig.', ar: 'لأ، الساعة ٨:٣٠ — يعني تمانية وتلاتين.' },
+        { who: 'B', name: 'إنت', de: 'Ach so! Halb neun heißt acht Uhr dreißig.', ar: 'آه كده! «halb neun» يعني ٨:٣٠.' }
+      ],
+      title: 'الساعة: halb + الساعة الجاية، وViertel nach/vor',
+      explain: 'الأرقام عادية، لكن الوقت ليه منطق مختلف: <b>halb neun</b> = ٨:٣٠ (نص الطريق لتسعة)، <b>Viertel nach acht</b> = ٨:١٥، <b>Viertel vor neun</b> = ٨:٤٥. والسؤال: <b>Wie viel Uhr ist es?</b> أو <b>Um wie viel Uhr…?</b> والرد: <b>Es ist zehn Uhr</b> / <b>um zehn Uhr</b>.',
+      notice: {
+        q: '«halb neun» و«Viertel vor neun» — الاتنين فيهم كلمة «تسعة». إيه الفرق؟',
+        a: '<b>halb neun</b> = ٨:٣٠ (قبل التسعة بنص ساعة). <b>Viertel vor neun</b> = ٨:٤٥ (ربع قبل التسعة). الاتنين بيبصوا للتسعة اللي جاية، والفرق في قد إيه فاضل.',
+      },
+      trap: '⚠️ الفخ: في الألماني مفيش «٨:٣٠» بالطريقة العربية. لو قلت <b>halb acht</b> يبقى ٧:٣٠. الـ<b>halb</b> دايمًا مع الساعة اللي جاية.',
       examples: [
-        { de: 'Es ist acht Uhr.', ar: 'الساعة تمانية.' },
-        { de: 'Es ist halb neun.', ar: 'الساعة ٨:٣٠ (نص لتسعة).' },
+        { de: 'Es ist halb neun.', ar: 'الساعة ٨:٣٠.' },
         { de: 'Der Termin ist um Viertel nach zehn.', ar: 'الميعاد ١٠:١٥.' },
-        { de: 'Am Montag habe ich keine Zeit.', ar: 'يوم الاتنين معنديش وقت.' },
-        { de: 'Ich arbeite von neun bis fünf.', ar: 'بشتغل من تسعة لخمسة.' }
-      ]
+        { de: 'Ich komme um sieben Uhr.', ar: 'هجيب الساعة سبعة.' },
+        { de: 'Am Montag habe ich keine Zeit.', ar: 'يوم الاتنين مفيش عندي وقت.' },
+        { de: 'Wie viel Uhr ist es?', ar: 'الساعة كام؟' }
+      ],
+      after: 'لو حسيت إنك هتتلخبط، قول الوقت بالأرقام: <b>acht Uhr dreißig</b>. الألمان بيفهموها فورًا، ومحدش هيضحك عليك.'
     },
     vocab: [
-      { de: 'die Zahl', ar: 'الرقم' },
-      { de: 'die Uhr', ar: 'الساعة' },
+      { de: 'die Uhr', ar: 'الساعة (الجهاز)' },
       { de: 'halb', ar: 'نص (قبل الساعة الجاية)' },
-      { de: 'Viertel nach', ar: 'وربع' },
-      { de: 'Viertel vor', ar: 'إلا ربع' },
-      { de: 'der Montag', ar: 'الاتنين' },
-      { de: 'der Freitag', ar: 'الجمعة' },
+      { de: 'Viertel', ar: 'ربع' },
+      { de: 'nach', ar: 'بعد' },
+      { de: 'vor', ar: 'قبل' },
       { de: 'der Termin', ar: 'الميعاد' },
-      { de: 'von ... bis', ar: 'من ... لـ' },
-      { de: 'die Woche', ar: 'الأسبوع' },
+      { de: 'der Montag', ar: 'يوم الاتنين' },
+      { de: 'der Mittwoch', ar: 'يوم الأربع' },
       { de: 'heute', ar: 'النهارده' },
-      { de: 'morgen', ar: 'بكرة' }
+      { de: 'morgen', ar: 'بكرة' },
+      { de: 'pünktlich', ar: 'في الميعاد' },
+      { de: 'spät', ar: 'متأخر' }
     ],
     phrases: [
-      { de: 'Wie viel Uhr ist es?', ar: 'الساعة كام؟' },
       { de: 'Um wie viel Uhr beginnt der Kurs?', ar: 'الكورس بيبدأ الساعة كام؟' },
-      { de: 'Ich habe um drei einen Termin.', ar: 'عندي ميعاد الساعة تلاتة.' },
-      { de: 'Bis nächste Woche!', ar: 'لحد الأسبوع الجاي!' }
+      { de: 'Ich bin um acht Uhr da.', ar: 'هكون هناك الساعة تمانية.' },
+      { de: 'Der Zug kommt um Viertel vor neun.', ar: 'القطر بيوصل ٨:٤٥.' },
+      { de: 'Können wir den Termin auf Dienstag verschieben?', ar: 'ينفع نأجل الميعاد للتلات؟' }
     ],
     exercises: [
-      { q: '«halb neun» معناها؟', opts: ['٨:٣٠', '٩:٣٠', '٩:٠٠', '٨:١٥'], a: 0 },
-      { q: '«Viertel vor neun» =', opts: ['٨:٤٥', '٩:١٥', '٨:١٥', '٩:٤٥'], a: 0 },
-      { q: '٢١ بالألماني:', opts: ['einundzwanzig', 'zwanzigeins', 'zwanzig und eins', 'zweiundzwanzig'], a: 0, de: true },
-      { q: '«يوم الاتنين» بجملة:', opts: ['Am Montag', 'Um Montag', 'In Montag', 'Der Montag'], a: 0, de: true },
-      { q: '«Es ist zehn Uhr» =', opts: ['الساعة عشرة', 'الساعة ١٠:٣٠', 'الساعة ٩:٥٠', 'الساعة ١٠:١٠'], a: 0, de: true }
+      { q: '«halb neun» معناها؟', opts: ['٨:٣٠', '٩:٣٠', '٩:٠٠'], a: 0, err: null,
+        why: '<b>halb neun</b> = نص الطريق للتسعة = ٨:٣٠، مش ٩:٣٠.', ok: '٨:٣٠ — <b>halb</b> بتبص للساعة الجاية.' },
+      { q: '«Viertel vor neun» =', opts: ['٨:٤٥', '٩:١٥', '٨:١٥'], a: 0, err: null,
+        why: '<b>vor</b> = قبل، يعني ربع قبل التسعة = ٨:٤٥.', ok: '٨:٤٥ — <b>vor</b> بتخصم.' },
+      { q: '٢١ بالألماني:', opts: ['einundzwanzig', 'zwanzigein', 'zwanzig und ein'], a: 0, err: null,
+        why: 'الأرقام من ٢١ لفوق بتتقال بالعكس: الوحدة الأول وبعدها العشرة: <b>ein-und-zwanzig</b>.', ok: '<b>einundzwanzig</b> — الوحدة قبل العشرة.' },
+      { q: '«يوم الاتنين» بجملة:', opts: ['Am Montag arbeite ich.', 'Am Montag ich arbeite.', 'Ich am Montag arbeite.'], a: 0, err: 'v2',
+        why: '<b>Am Montag</b> في الأول بيسحب الفعل للمكان التاني: <b>arbeite ich</b>.', ok: '<b>Am Montag arbeite ich</b> — الفعل تاني.' },
+      { q: '«Es ist zehn Uhr» =', opts: ['الساعة عشرة', 'الساعة عشر دقايق', 'بعد عشر ساعات'], a: 0, err: null,
+        why: '<b>zehn Uhr</b> = الساعة عشرة بالظبط. الدقايق بتيجي بعد كده.', ok: 'الساعة عشرة — صح.' }
     ]
   },
   {
@@ -48,86 +67,122 @@ window.LESSONS_A1 = (window.LESSONS_A1 || []).concat([
     title: 'السؤال: W-Fragen وسؤال نعم/لأ',
     goal: 'تسأل عن أي حاجة: مين، إيه، فين، امتى، ليه، إزاي.',
     grammar: {
-      title: 'أداة السؤال أول + الفعل تاني',
-      explain: 'سؤال المعلومات بيبدأ بأداة: <b>wer</b> (مين)، <b>was</b> (إيه)، <b>wo</b> (فين)، <b>woher</b> (منين)، <b>wohin</b> (لفين)، <b>wann</b> (امتى)، <b>warum</b> (ليه)، <b>wie</b> (إزاي)، <b>wie viel</b> (قد إيه). وبعد الأداة الفعل على طول: <b>Wo wohnst du?</b> و<b>Wann kommst du?</b>. وسؤال نعم/لأ بيبدأ بالفعل: <b>Kommst du morgen?</b> (هتيجي بكرة؟) و<b>Hast du Zeit?</b> والرد: <b>Ja</b> أو <b>Nein</b> أو <b>Doch</b> (لما الرد بنفي السؤال المنفي: <b>Kommst du nicht?</b> ← <b>Doch, ich komme.</b>).',
+      kicker: '🎬 مشهد · تايه في شارع، ومحتاج تسأل',
+      hook: 'واقف في شارع مش عارفه، ومحتاج تسأل حد. السؤال في الألماني مش مجرد نغمة، ليه شكلين بس: سؤال بكلمة استفهام، وسؤال جوابه أيوه/لأ.',
+      scene: [
+        { who: 'A', name: 'إنت', de: 'Entschuldigung, wo ist der Bahnhof?', ar: 'لو سمحت، المحطة فين؟' },
+        { who: 'B', name: 'راجل', de: 'Geradeaus, dann links.', ar: 'على طول، بعدها شمال.' },
+        { who: 'A', name: 'إنت', de: 'Ist es weit?', ar: 'هي بعيدة؟' },
+        { who: 'B', name: 'راجل', de: 'Nein, zehn Minuten zu Fuß.', ar: 'لأ، عشر دقايق مشي.' },
+        { who: 'A', name: 'إنت', de: 'Und wann fährt der nächste Zug?', ar: 'والقطر اللي بعده بيقوم امتى؟' }
+      ],
+      title: 'كلمة استفهام + فعل، أو فعل في الأول',
+      explain: 'سؤال بكلمة استفهام: الكلمة الأول، والفعل بعدها على طول: <b>Wo ist der Bahnhof?</b> / <b>Wann fährt der Zug?</b> / <b>Warum kommst du nicht?</b> سؤال جوابه أيوه/لأ: الفعل بييجي أول كلمة: <b>Ist es weit?</b> / <b>Kommst du?</b> مفيش «do» زي الإنجليزي — الفعل نفسه بيتقدّم.',
+      notice: {
+        q: '«Wo ist der Bahnhof?» و«Ist der Bahnhof weit?» — الفعل فين في كل واحدة؟',
+        a: 'في الأولى بعد كلمة الاستفهام على طول (<b>wo ist</b>). في التانية الفعل أول كلمة (<b>Ist</b>). الاتنين شكلين مختلفين، ومفيش شكل تالت.',
+      },
+      trap: '⚠️ الفخ: <b>Wo wohnst du?</b> مش <b>Wo du wohnst?</b> — لو حطيت الفاعل قبل الفعل، الجملة بقت خبر مش سؤال، والألماني هيستنى منك باقي كلام.',
       examples: [
-        { de: 'Wo wohnst du?', ar: 'ساكن فين؟' },
-        { de: 'Woher kommst du?', ar: 'إنت منين؟' },
-        { de: 'Wann beginnt der Kurs?', ar: 'الكورس بيبدأ امتى؟' },
-        { de: 'Warum lernst du Deutsch?', ar: 'بتتعلم ألماني ليه؟' },
-        { de: 'Kommst du nicht? — Doch, ich komme.', ar: 'مش جاي؟ — لأ، جاي. (doch = بلى)' }
-      ]
+        { de: 'Wo ist der Bahnhof?', ar: 'المحطة فين؟' },
+        { de: 'Wann fährt der Zug?', ar: 'القطر بيقوم امتى؟' },
+        { de: 'Warum kommst du nicht?', ar: 'ليه مش جاي؟' },
+        { de: 'Ist es weit?', ar: 'هي بعيدة؟' },
+        { de: 'Wie viel kostet das?', ar: 'ده بكام؟' }
+      ],
+      after: 'أربع كلمات بيفتحوا أي حوار: <b>wo</b> فين، <b>wann</b> امتى، <b>warum</b> ليه، <b>wie viel</b> بكام. احفظهم كأدوات مش كلمات.'
     },
     vocab: [
-      { de: 'wer', ar: 'مين' },
-      { de: 'was', ar: 'إيه' },
       { de: 'wo', ar: 'فين' },
-      { de: 'woher', ar: 'منين' },
-      { de: 'wohin', ar: 'لفين' },
       { de: 'wann', ar: 'امتى' },
       { de: 'warum', ar: 'ليه' },
       { de: 'wie', ar: 'إزاي' },
-      { de: 'wie viel', ar: 'قد إيه' },
-      { de: 'welcher', ar: 'أنهي' },
-      { de: 'ja', ar: 'أيوه' },
-      { de: 'nein', ar: 'لأ' },
-      { de: 'doch', ar: 'بلى (رد على سؤال منفي)' }
+      { de: 'wer', ar: 'مين' },
+      { de: 'was', ar: 'إيه' },
+      { de: 'wohin', ar: 'لفين' },
+      { de: 'woher', ar: 'منين' },
+      { de: 'der Bahnhof', ar: 'المحطة' },
+      { de: 'weit', ar: 'بعيد' },
+      { de: 'links', ar: 'شمال' },
+      { de: 'rechts', ar: 'يمين' }
     ],
     phrases: [
-      { de: 'Wie viel kostet das?', ar: 'ده بكام؟' },
-      { de: 'Wo ist der Bahnhof?', ar: 'فين محطة القطر؟' },
-      { de: 'Was bedeutet das?', ar: 'ده معناه إيه؟' },
-      { de: 'Warum nicht?', ar: 'ليه لأ؟' }
+      { de: 'Entschuldigung, wo ist die Toilette?', ar: 'لو سمحت، الحمام فين؟' },
+      { de: 'Wie komme ich zum Zentrum?', ar: 'أوصل السنتر إزاي؟' },
+      { de: 'Wann schließt der Laden?', ar: 'المحل بيقفل امتى؟' },
+      { de: 'Ist das hier frei?', ar: 'ده فاضي؟' }
     ],
     exercises: [
-      { q: '«ساكن فين؟»:', opts: ['Wo wohnst du?', 'Wo du wohnst?', 'Wohnst wo du?', 'Woher wohnst du?'], a: 0, de: true },
-      { q: '«امتى» بالألماني:', opts: ['wann', 'wenn', 'wo', 'warum'], a: 0 },
-      { q: 'سؤال نعم/لأ بيبدأ بـ:', opts: ['الفعل', 'أداة سؤال', 'الفاعل', 'حرف جر'], a: 0 },
-      { q: '«Kommst du nicht?» والرد إنك جاي:', opts: ['Doch, ich komme.', 'Ja, ich komme nicht.', 'Nein, ich komme.', 'Nicht, ich komme.'], a: 0, de: true },
-      { q: '«wie viel kostet das?» معناها؟', opts: ['ده بكام؟', 'ده إيه؟', 'ده فين؟', 'ده امتى؟'], a: 0, de: true }
+      { q: '«ساكن فين؟»:', opts: ['Wo wohnst du?', 'Wo du wohnst?', 'Du wohnst wo?'], a: 0, err: 'v2',
+        why: 'في السؤال الفعل بييجي بعد كلمة الاستفهام على طول: <b>Wo wohnst du?</b>', ok: '<b>Wo wohnst du</b> — الترتيب الصح.' },
+      { q: '«امتى» بالألماني:', opts: ['wann', 'wenn', 'wo'], a: 0, err: null,
+        why: '<b>wann</b> للسؤال عن الوقت. <b>wenn</b> معناها «لما/لو» وبتوصل جملتين.', ok: '<b>wann</b> — للسؤال.' },
+      { q: 'سؤال نعم/لأ بيبدأ بـ:', opts: ['الفعل', 'كلمة استفهام', 'الفاعل'], a: 0, err: 'v2',
+        why: 'لو مفيش كلمة استفهام، الفعل بياخد أول مكان: <b>Kommst du?</b>', ok: 'بالفعل — <b>Kommst du?</b>' },
+      { q: '«Kommst du nicht?» والرد إنك جاي:', opts: ['Doch, ich komme.', 'Ja, ich komme nicht.', 'Nein, ich komme.'], a: 0, err: 'neg',
+        why: 'لو السؤال منفي والرد إيجابي، الألماني بيستخدم <b>Doch</b> مش <b>Ja</b>.', ok: '<b>Doch</b> — الرد على سؤال منفي بإيجاب.' },
+      { q: '«wie viel kostet das?» معناها؟', opts: ['ده بكام؟', 'ده إيه؟', 'ده فين؟'], a: 0, err: null,
+        why: '<b>wie viel</b> = قد إيه/كام، و<b>kosten</b> = يكلّف.', ok: 'ده بكام — صح.' }
     ]
   },
   {
     id: 'A1.9',
     title: 'الأمر والطلب بأدب',
-    goal: 'تطلب حاجة وتدي أمر بطريقة مؤدبة، وتفرّق بين du و Sie.',
+    goal: 'تطلب حاجة وتدي أمر من غير ما تبان وقح، وتفرّق بين du و Sie.',
     grammar: {
-      title: 'Imperativ: du / ihr / Sie',
-      explain: 'الأمر مع <b>du</b>: بنشيل <b>en</b> من الفعل ونشيل الضمير: <b>kommen → Komm!</b>، <b>arbeiten → Arbeite!</b>، <b>sprechen → Sprich!</b> (فعل شاذ)، <b>essen → Iss!</b>. مع <b>ihr</b>: نفس شكل المضارع بدون الضمير: <b>Kommt!</b>. ومع <b>Sie</b> الرسمي: الفعل + Sie: <b>Kommen Sie bitte!</b>. والأدب بيتحقق بكلمتين: <b>bitte</b> (لو سمحت) و<b>Bitte</b> (العفو)، أو بصيغة أرقى: <b>Könnten Sie bitte...?</b> (ممكن حضرتك...) و<b>Würden Sie bitte...?</b>.',
+      kicker: '🎬 مشهد · في شباك التذاكر',
+      hook: 'عايز تقول «تعالى» و«استنى شوية» و«اتكلم بالراحة». في الألماني الأمر بيتغير حسب اللي بتكلمه: صاحبك ولا موظف.',
+      scene: [
+        { who: 'A', name: 'إنت', de: 'Entschuldigung, sprechen Sie bitte langsamer.', ar: 'لو سمحت، اتكلم بالراحة.' },
+        { who: 'B', name: 'الموظف', de: 'Natürlich. Verstehen Sie mich jetzt besser?', ar: 'طبعًا. فهمتني أحسن دلوقتي؟' },
+        { who: 'A', name: 'إنت', de: 'Ja, danke. Und geben Sie mir bitte zwei Karten.', ar: 'أيوه، شكرًا. وإديني تذكرتين لو سمحت.' },
+        { who: 'B', name: 'الموظف', de: 'Gern. Kommen Sie bitte um acht wieder.', ar: 'من عينيا. تعالى تاني الساعة تمانية.' }
+      ],
+      title: 'الأمر: du = الجذر، Sie = الفعل + Sie + bitte',
+      explain: 'مع صاحبك: <b>Komm!</b> / <b>Warte!</b> / <b>Sprich langsamer!</b> (الجذر من غير <b>-st</b> وبدون ضمير). مع الرسمي: <b>Kommen Sie bitte!</b> — الفعل في الأول وبعده <b>Sie</b>. و<b>bitte</b> هي اللي بتخلي الأمر طلب: <b>Geben Sie mir bitte…</b>. ولو عايز أرقى صيغة، استخدم سؤال: <b>Könnten Sie bitte…?</b>',
+      notice: {
+        q: '«Komm!» و«Kommen Sie!» — ليه الاتنين أمر، وواحد فيهم فيه ضمير؟',
+        a: 'مع <b>du</b> الضمير بيختفي خالص (Komm!). مع <b>Sie</b> الضمير بيفضل وبييجي بعد الفعل (Kommen Sie!). عشان كده الأمر الرسمي أطول شوية وأهدى في النبرة.',
+      },
+      trap: '⚠️ الفخ: مع <b>Sie</b> الفعل بيرجع لصيغة الجمع الرسمية <b>-en</b>: <b>Kommen Sie</b>، مش <b>Komm Sie</b>. و<b>bitte</b> مكانها مرن، لكن أحسن مكان بعد الفعل على طول.',
       examples: [
-        { de: 'Komm bitte her!', ar: 'تعالى هنا لو سمحت. (du)' },
-        { de: 'Sprechen Sie bitte langsamer.', ar: 'اتكلم أبطأ لو سمحت. (Sie)' },
-        { de: 'Könnten Sie mir helfen?', ar: 'ممكن حضرتك تساعدني؟' },
-        { de: 'Mach die Tür zu!', ar: 'اقفل الباب!' },
-        { de: 'Nehmen Sie Platz!', ar: 'اتفضل اقعد!' }
-      ]
+        { de: 'Komm bitte her!', ar: 'تعالى هنا لو سمحت. (لصاحبك)' },
+        { de: 'Kommen Sie bitte herein!', ar: 'اتفضل ادخل. (رسمي)' },
+        { de: 'Sprechen Sie bitte langsamer.', ar: 'اتكلم بالراحة لو سمحت.' },
+        { de: 'Warte einen Moment!', ar: 'استنى لحظة.' },
+        { de: 'Könnten Sie mir bitte helfen?', ar: 'تقدر تساعدني لو سمحت؟' }
+      ],
+      after: 'قاعدة عملية: مع أي حد مش صاحبك، استخدم <b>Sie</b> + <b>bitte</b>. الغلطة هنا مش نحوية، هي اللي بتخلي الناس تحس إنك قليل أدب.'
     },
     vocab: [
-      { de: 'bitte', ar: 'لو سمحت / تفضل' },
-      { de: 'danke', ar: 'شكرًا' },
-      { de: 'helfen', ar: 'يساعد' },
-      { de: 'machen', ar: 'يعمل' },
-      { de: 'nehmen', ar: 'ياخد' },
-      { de: 'geben', ar: 'يدي' },
+      { de: 'kommen', ar: 'يجي' },
       { de: 'warten', ar: 'يستنى' },
-      { de: 'langsam', ar: 'ببطء' },
-      { de: 'schnell', ar: 'بسرعة' },
-      { de: 'Entschuldigung', ar: 'آسف / لو سمحت (لجذب الانتباه)' },
-      { de: 'der Platz', ar: 'المكان / الكرسي' },
-      { de: 'könnten', ar: 'ممكن (صيغة مؤدبة)' }
+      { de: 'sprechen', ar: 'يتكلم' },
+      { de: 'geben', ar: 'يدي' },
+      { de: 'langsam', ar: 'بالراحة' },
+      { de: 'bitte', ar: 'لو سمحت' },
+      { de: 'gern', ar: 'بكل سرور' },
+      { de: 'die Karte', ar: 'التذكرة' },
+      { de: 'der Moment', ar: 'اللحظة' },
+      { de: 'natürlich', ar: 'طبعًا' }
     ],
     phrases: [
-      { de: 'Entschuldigung, können Sie mir helfen?', ar: 'لو سمحت، ممكن تساعدني؟' },
-      { de: 'Warten Sie bitte einen Moment.', ar: 'استنى لحظة لو سمحت.' },
-      { de: 'Gib mir bitte das Buch.', ar: 'اديني الكتاب لو سمحت.' },
-      { de: 'Seien Sie bitte pünktlich.', ar: 'خليك في المواعيد لو سمحت.' }
+      { de: 'Einen Moment bitte.', ar: 'لحظة لو سمحت.' },
+      { de: 'Sagen Sie das bitte noch einmal.', ar: 'قولها تاني لو سمحت.' },
+      { de: 'Hilf mir bitte kurz.', ar: 'ساعدني شوية لو سمحت. (لصاحبك)' },
+      { de: 'Nehmen Sie bitte Platz.', ar: 'اتفضل اقعد.' }
     ],
     exercises: [
-      { q: 'الأمر مع du من «kommen»:', opts: ['Komm!', 'Kommen!', 'Kommst!', 'Komme du!'], a: 0, de: true },
-      { q: 'الأمر الرسمي مع Sie:', opts: ['Kommen Sie bitte!', 'Komm Sie bitte!', 'Kommt Sie bitte!', 'Sie kommen bitte du!'], a: 0, de: true },
-      { q: 'أرقى صيغة طلب:', opts: ['Könnten Sie mir helfen?', 'Hilf mir!', 'Du hilfst mir.', 'Hilfe!'], a: 0, de: true },
-      { q: '«Sprechen Sie bitte langsamer» معناها؟', opts: ['اتكلم أبطأ لو سمحت', 'اتكلم بسرعة', 'اتكلم بصوت عالي', 'اسكت لو سمحت'], a: 0, de: true },
-      { q: '«bitte» في أول الكلام معناها؟', opts: ['لو سمحت', 'شكرًا', 'آسف', 'معلش'], a: 0 }
+      { q: 'الأمر مع du من «kommen»:', opts: ['Komm!', 'Kommst!', 'Kommen!'], a: 0, err: null,
+        why: 'مع <b>du</b> بنشيل <b>-st</b> والضمير: <b>Komm!</b>', ok: '<b>Komm!</b> — الجذر بس.' },
+      { q: 'الأمر الرسمي مع Sie:', opts: ['Kommen Sie bitte!', 'Komm Sie bitte!', 'Sie kommen bitte!'], a: 0, err: null,
+        why: 'الرسمي: الفعل بصيغة <b>-en</b> في الأول وبعده <b>Sie</b>: <b>Kommen Sie!</b>', ok: '<b>Kommen Sie bitte!</b> — الصح.' },
+      { q: 'أرقى صيغة طلب:', opts: ['Könnten Sie mir bitte helfen?', 'Hilf mir!', 'Sie helfen mir.'], a: 0, err: 'konj2',
+        why: 'الطلب المؤدب بـ<b>Könnten</b> (Konjunktiv II) و<b>bitte</b>، مش أمر مباشر.', ok: '<b>Könnten Sie…?</b> — أرقى صيغة.' },
+      { q: '«Sprechen Sie bitte langsamer» معناها؟', opts: ['اتكلم بالراحة لو سمحت', 'بتتكلم بالراحة', 'اتكلمت بالراحة'], a: 0, err: null,
+        why: 'الفعل في الأول + <b>Sie</b> = أمر رسمي، مش خبر.', ok: 'أمر رسمي مؤدب — صح.' },
+      { q: '«bitte» في أول الكلام معناها؟', opts: ['لو سمحت / تفضل', 'شكرًا', 'آسف'], a: 0, err: null,
+        why: '<b>bitte</b> في الأول = طلب مؤدب أو «اتفضل». <b>danke</b> هي الشكر.', ok: 'طلب مؤدب — صح.' }
     ]
   },
   {
@@ -135,42 +190,62 @@ window.LESSONS_A1 = (window.LESSONS_A1 || []).concat([
     title: 'الأكل والشرب والمطعم',
     goal: 'تطلب أكل في مطعم وتقول عايز إيه ومش عايز إيه.',
     grammar: {
-      title: 'möchten (عايز) + Akkusativ',
-      explain: '<b>möchten</b> أرقى طريقة تقول «عايز»: ich möchte، du möchtest، er/sie/es möchte، wir möchten، ihr möchtet، sie/Sie möchten. وبعدها الاسم في <b>Akkusativ</b>: <b>Ich möchte einen Kaffee</b> (مذكر ← einen)، <b>Ich möchte eine Suppe</b> (مؤنث)، <b>Ich möchte ein Wasser</b> (محايد). وفي المطعم: <b>Die Speisekarte, bitte</b> (المنيو لو سمحت)، <b>Ich nehme...</b> (هاخد...)، <b>Die Rechnung, bitte</b> (الحساب لو سمحت)، <b>Guten Appetit!</b> (بالهنا والشفا).',
+      kicker: '🎬 مشهد · في مطعم، والجرسون مستني',
+      hook: 'أول مرة تاكل برة في ألمانيا: الجرسون هيقف جنبك ويستنى، ومش هيفهم «I want». فيه تلات جمل بس محتاجهم.',
+      scene: [
+        { who: 'A', name: 'الجرسون', de: 'Was möchten Sie bestellen?', ar: 'تحب تطلب إيه؟' },
+        { who: 'B', name: 'إنت', de: 'Ich möchte eine Suppe und einen Kaffee, bitte.', ar: 'عايز شوربة وقهوة لو سمحت.' },
+        { who: 'A', name: 'الجرسون', de: 'Mit Milch?', ar: 'بالحليب؟' },
+        { who: 'B', name: 'إنت', de: 'Ohne Milch, danke. Und ich esse kein Fleisch.', ar: 'من غير حليب، شكرًا. وأنا مبكلش لحمة.' },
+        { who: 'A', name: 'الجرسون', de: 'Alles klar. Die Rechnung später?', ar: 'تمام. الحساب بعدين؟' }
+      ],
+      title: 'Ich möchte… / Ich nehme… / Die Rechnung bitte',
+      explain: 'الطلب المؤدب: <b>Ich möchte…</b> أو <b>Ich nehme…</b> (هاخد). <b>Ich will</b> موجودة بس نبرتها حادة — متستخدمهاش مع الجرسون. والأكل بياخد Akkusativ: <b>einen Kaffee</b>، <b>eine Suppe</b>، <b>ein Wasser</b>. والنفي: <b>kein Fleisch</b>. والحساب: <b>Die Rechnung bitte</b>.',
+      notice: {
+        q: '«Ich möchte einen Kaffee» و«Ich möchte ein Wasser» — ليه واحدة einen والتانية ein؟',
+        a: 'لأن <b>Kaffee</b> مذكر و<b>Wasser</b> محايد. الاتنين مفعول، فالمذكر بس بيتغير لـ<b>einen</b>، والمحايد يفضل <b>ein</b>.',
+      },
+      trap: '⚠️ الفخ: <b>Ich will einen Kaffee</b> صح نحويًا لكن نبرتها زي «عايز قهوة حالًا». في مطعم استخدم <b>möchte</b> أو <b>nehme</b>.',
       examples: [
         { de: 'Ich möchte einen Kaffee, bitte.', ar: 'عايز قهوة لو سمحت.' },
         { de: 'Ich nehme die Suppe.', ar: 'هاخد الشوربة.' },
+        { de: 'Ich esse kein Fleisch.', ar: 'أنا مبكلش لحمة.' },
         { de: 'Die Rechnung, bitte.', ar: 'الحساب لو سمحت.' },
-        { de: 'Ich esse kein Fleisch.', ar: 'أنا مش باكل لحمة.' },
-        { de: 'Schmeckt es dir?', ar: 'الأكل عاجبك؟' }
-      ]
+        { de: 'Das schmeckt sehr gut.', ar: 'ده طعمه حلو جدًا.' }
+      ],
+      after: 'لو مش فاهم حاجة في المنيو، جملة واحدة تكفي: <b>Was empfehlen Sie?</b> (بتنصح بإيه؟) — وهتلاقي الجرسون بيتكلم معاك.'
     },
     vocab: [
-      { de: 'möchten', ar: 'عايز (بأدب)' },
-      { de: 'essen', ar: 'ياكل' },
-      { de: 'trinken', ar: 'يشرب' },
-      { de: 'das Frühstück', ar: 'الفطار' },
-      { de: 'das Mittagessen', ar: 'الغدا' },
-      { de: 'das Abendessen', ar: 'العشا' },
-      { de: 'das Fleisch', ar: 'اللحمة' },
-      { de: 'das Brot', ar: 'العيش' },
+      { de: 'bestellen', ar: 'يطلب' },
+      { de: 'möchten', ar: 'يحب/عايز (مؤدب)' },
+      { de: 'nehmen', ar: 'ياخد' },
       { de: 'die Suppe', ar: 'الشوربة' },
-      { de: 'die Rechnung', ar: 'الحساب' },
-      { de: 'die Speisekarte', ar: 'المنيو' },
-      { de: 'lecker', ar: 'لذيذ' }
+      { de: 'das Fleisch', ar: 'اللحمة' },
+      { de: 'die Milch', ar: 'اللبن' },
+      { de: 'ohne', ar: 'من غير' },
+      { de: 'mit', ar: 'مع' },
+      { de: 'die Rechnung', ar: 'الفاتورة' },
+      { de: 'lecker', ar: 'لذيذ' },
+      { de: 'das Frühstück', ar: 'الفطار' },
+      { de: 'empfehlen', ar: 'ينصح بـ' }
     ],
     phrases: [
-      { de: 'Die Speisekarte, bitte.', ar: 'المنيو لو سمحت.' },
       { de: 'Was empfehlen Sie?', ar: 'بتنصح بإيه؟' },
-      { de: 'Zusammen oder getrennt?', ar: 'مع بعض ولا كل واحد لوحده؟' },
-      { de: 'Guten Appetit!', ar: 'بالهنا والشفا!' }
+      { de: 'Ich möchte bezahlen.', ar: 'عايز أحاسب.' },
+      { de: 'Haben Sie etwas ohne Fleisch?', ar: 'عندكم حاجة من غير لحمة؟' },
+      { de: 'Zusammen oder getrennt?', ar: 'مع بعض ولا كل واحد لوحده؟' }
     ],
     exercises: [
-      { q: '«عايز قهوة»:', opts: ['Ich möchte einen Kaffee.', 'Ich möchte ein Kaffee.', 'Ich möchte eine Kaffee.', 'Ich will einen Kaffee haben du.'], a: 0, de: true },
-      { q: '«الحساب لو سمحت»:', opts: ['Die Rechnung, bitte.', 'Das Geld, bitte.', 'Die Karte, bitte.', 'Der Tisch, bitte.'], a: 0, de: true },
-      { q: '«das Frühstück» =', opts: ['الفطار', 'الغدا', 'العشا', 'الحلو'], a: 0 },
-      { q: '«Ich esse kein Fleisch» معناها؟', opts: ['مش باكل لحمة', 'باكل لحمة', 'عايز لحمة', 'اللحمة وحشة'], a: 0, de: true },
-      { q: '«lecker» معناها؟', opts: ['لذيذ', 'غالي', 'ساقع', 'حار'], a: 0 }
+      { q: '«عايز قهوة»:', opts: ['Ich möchte einen Kaffee.', 'Ich möchte ein Kaffee.', 'Ich will ein Kaffee.'], a: 0, err: 'akk_den',
+        why: '<b>Kaffee</b> مذكر مفعول ← <b>einen</b>، مش <b>ein</b>.', ok: '<b>einen Kaffee</b> — Akkusativ صح.' },
+      { q: '«الحساب لو سمحت»:', opts: ['Die Rechnung, bitte.', 'Der Rechnung, bitte.', 'Das Rechnung, bitte.'], a: 0, err: 'gender',
+        why: '<b>Rechnung</b> مؤنث ← <b>die</b>.', ok: '<b>die Rechnung</b> — صح.' },
+      { q: '«das Frühstück» =', opts: ['الفطار', 'الغدا', 'العشا'], a: 0, err: null,
+        why: '<b>Frühstück</b> = فطار. الغدا <b>Mittagessen</b>، والعشا <b>Abendessen</b>.', ok: 'الفطار — صح.' },
+      { q: '«Ich esse kein Fleisch» معناها؟', opts: ['أنا مبكلش لحمة', 'أنا باكل لحمة', 'مفيش لحمة'], a: 0, err: 'neg',
+        why: '<b>kein</b> بتنفي الاسم النكرة: <b>kein Fleisch</b> = ولا لحمة.', ok: 'مبكلش لحمة — النفي بـ<b>kein</b> صح.' },
+      { q: '«lecker» معناها؟', opts: ['لذيذ', 'غالي', 'سخن'], a: 0, err: null,
+        why: '<b>lecker</b> = لذيذ في الطعم. غالي <b>teuer</b>، سخن <b>heiß</b>.', ok: 'لذيذ — صح.' }
     ]
   },
   {
@@ -178,42 +253,59 @@ window.LESSONS_A1 = (window.LESSONS_A1 || []).concat([
     title: 'النفي: nicht ولا kein',
     goal: 'تنفي أي جملة بالشكل الصح، ومتخلطش بين nicht و kein.',
     grammar: {
-      title: 'nicht للفعل والصفة، kein للاسم',
-      explain: 'القاعدة البسيطة: لو بتنفي <b>فعل</b> أو <b>صفة</b> أو <b>اسم معرّف</b>، استخدم <b>nicht</b>. ولو بتنفي <b>اسم نكرة</b> (بدون der/die/das)، استخدم <b>kein</b> وبياخد نفس شكل ein: <b>kein</b> (مذكر/محايد)، <b>keine</b> (مؤنث/جمع)، و<b>keinen</b> في Akkusativ مذكر. المكان: <b>nicht</b> بتيجي بعد الفعل غالبًا، وقبل الصفة أو حرف الجر: <b>Ich arbeite nicht</b>، <b>Das ist nicht gut</b>، <b>Ich komme nicht aus Deutschland</b>. و<b>kein</b> بتيجي مكان الأداة: <b>Ich habe kein Geld</b> (مش عندي فلوس).',
+      kicker: '😅 غلطة · «Ich habe nicht Zeit»',
+      hook: 'واحد رد على زميله <b>«Ich habe nicht Zeit»</b>. الزميل فهمه، بس الجملة دي في ودانه غلط. النفي في الألماني ليه أداتين، وكل واحدة ليها شغلها.',
+      scene: [
+        { who: 'A', name: 'الزميل', de: 'Kommst du mit ins Kino?', ar: 'تيجي معانا السينما؟' },
+        { who: 'B', name: 'إنت', de: 'Ich habe nicht Zeit.', ar: 'مش عندي وقت.' },
+        { who: 'A', name: 'الزميل', de: 'Keine Zeit. «Zeit» ist ein Nomen.', ar: '«keine Zeit». «Zeit» اسم.' },
+        { who: 'B', name: 'إنت', de: 'Stimmt. Ich habe keine Zeit. Aber das ist nicht schlimm.', ar: 'صح. مش عندي وقت. بس دي مش مشكلة.' }
+      ],
+      title: 'kein قبل الأسماء النكرة، nicht لباقي الجملة',
+      explain: 'لو بتنفي اسم نكرة (معاه <b>ein</b> أو من غير أداة)، استخدم <b>kein/keine</b>: <b>Ich habe keine Zeit</b>، <b>Ich esse kein Fleisch</b>. لو بتنفي فعل أو صفة أو اسم معرّف، استخدم <b>nicht</b>: <b>Ich komme nicht</b>، <b>Das ist nicht gut</b>، <b>Ich kenne den Mann nicht</b>. و<b>nicht</b> بتحب تقف في آخر الجملة.',
+      notice: {
+        q: '«Ich habe keine Zeit» و«Das ist nicht gut» — ليه واحدة keine والتانية nicht؟',
+        a: 'لأن الأولى بتنفي <b>اسم</b> (Zeit) — والأسماء النكرة بتاخد <b>kein</b>. التانية بتنفي <b>صفة</b> (gut) — والصفات والأفعال بتاخد <b>nicht</b>.',
+      },
+      trap: '⚠️ الفخ: <b>nicht</b> مش بديل عام لـ<b>kein</b>. «Ich habe nicht Zeit» غلط؛ الصح <b>keine Zeit</b>. والعكس: «Das ist kein gut» غلط؛ الصح <b>nicht gut</b>.',
       examples: [
-        { de: 'Ich arbeite nicht.', ar: 'أنا مش بشتغل.' },
+        { de: 'Ich habe keine Zeit.', ar: 'مفيش عندي وقت.' },
+        { de: 'Ich esse kein Fleisch.', ar: 'مبكلش لحمة.' },
         { de: 'Das ist nicht gut.', ar: 'ده مش كويس.' },
-        { de: 'Ich habe keine Zeit.', ar: 'معنديش وقت.' },
-        { de: 'Er hat keinen Bruder.', ar: 'هو معندوش أخ.' },
-        { de: 'Ich verstehe das nicht.', ar: 'أنا مش فاهم ده.' }
-      ]
+        { de: 'Ich verstehe das nicht.', ar: 'أنا مش فاهم ده.' },
+        { de: 'Er hat keinen Bruder.', ar: 'هو معندوش أخ.' }
+      ],
+      after: 'اختبار سريع: لو الكلمة اللي بعد النفي فيها «ال» أو «a»، تبقى <b>kein</b>. لو فعل أو صفة، تبقى <b>nicht</b>.'
     },
     vocab: [
       { de: 'nicht', ar: 'مش (للأفعال والصفات)' },
-      { de: 'kein', ar: 'ولا / مش فيه (للأسماء النكرة)' },
-      { de: 'nichts', ar: 'ولا حاجة' },
-      { de: 'niemand', ar: 'ولا حد' },
-      { de: 'nie', ar: 'عمره ما' },
-      { de: 'noch nicht', ar: 'لسه مش' },
-      { de: 'das Problem', ar: 'المشكلة' },
+      { de: 'kein', ar: 'ولا (للأسماء النكرة)' },
       { de: 'die Zeit', ar: 'الوقت' },
-      { de: 'das Geld', ar: 'الفلوس' },
+      { de: 'das Fleisch', ar: 'اللحمة' },
+      { de: 'der Bruder', ar: 'الأخ' },
+      { de: 'gut', ar: 'كويس' },
+      { de: 'schlimm', ar: 'وحش/صعب' },
       { de: 'verstehen', ar: 'يفهم' },
-      { de: 'richtig', ar: 'صح' },
-      { de: 'falsch', ar: 'غلط' }
+      { de: 'kennen', ar: 'يعرف' },
+      { de: 'nichts', ar: 'ولا حاجة' }
     ],
     phrases: [
-      { de: 'Das ist nicht richtig.', ar: 'ده مش صح.' },
-      { de: 'Ich habe noch keine Antwort.', ar: 'لسه معنديش رد.' },
-      { de: 'Ich verstehe nichts.', ar: 'أنا مش فاهم حاجة.' },
-      { de: 'Kein Problem!', ar: 'مفيش مشكلة!' }
+      { de: 'Das macht nichts.', ar: 'مفيش مشكلة.' },
+      { de: 'Ich habe keine Ahnung.', ar: 'معنديش فكرة.' },
+      { de: 'Ich verstehe nichts.', ar: 'مش فاهم حاجة.' },
+      { de: 'Das ist nicht so wichtig.', ar: 'ده مش مهم أوي.' }
     ],
     exercises: [
-      { q: '«معنديش وقت»:', opts: ['Ich habe keine Zeit.', 'Ich habe nicht Zeit.', 'Ich habe kein Zeit.', 'Ich nicht habe Zeit.'], a: 0, de: true },
-      { q: '«هو معندوش أخ»:', opts: ['Er hat keinen Bruder.', 'Er hat kein Bruder.', 'Er hat nicht Bruder.', 'Er nicht hat Bruder.'], a: 0, de: true },
-      { q: '«ده مش كويس»:', opts: ['Das ist nicht gut.', 'Das ist kein gut.', 'Das nicht ist gut.', 'Das ist nicht ein gut.'], a: 0, de: true },
-      { q: 'بنستخدم «kein» مع:', opts: ['الأسماء النكرة', 'الأفعال', 'الصفات', 'الأسماء المعرفة'], a: 0 },
-      { q: '«Ich verstehe nichts» معناها؟', opts: ['مش فاهم حاجة', 'فاهم كل حاجة', 'مش فاهمك', 'فاهم غلط'], a: 0, de: true }
+      { q: '«معنديش وقت»:', opts: ['Ich habe keine Zeit.', 'Ich habe nicht Zeit.', 'Ich habe kein Zeit.'], a: 0, err: 'neg',
+        why: '<b>Zeit</b> مؤنث نكرة ← <b>keine</b>. و<b>kein</b> للمذكر والمحايد.', ok: '<b>keine Zeit</b> — الصح.' },
+      { q: '«هو معندوش أخ»:', opts: ['Er hat keinen Bruder.', 'Er hat nicht Bruder.', 'Er hat keine Bruder.'], a: 0, err: 'neg',
+        why: '<b>Bruder</b> مذكر مفعول ← <b>keinen</b>.', ok: '<b>keinen Bruder</b> — Akkusativ + نفي.' },
+      { q: '«ده مش كويس»:', opts: ['Das ist nicht gut.', 'Das ist kein gut.', 'Das ist nicht gute.'], a: 0, err: 'neg',
+        why: 'الصفة بتتنفي بـ<b>nicht</b>، ومبتاخدش نهاية هنا لأنها خبر مش قبل اسم.', ok: '<b>nicht gut</b> — الصح.' },
+      { q: 'بنستخدم «kein» مع:', opts: ['الأسماء النكرة', 'الأفعال', 'الصفات'], a: 0, err: 'neg',
+        why: '<b>kein</b> للأسماء بس، والنكرة تحديدًا. الأفعال والصفات <b>nicht</b>.', ok: 'الأسماء النكرة — صح.' },
+      { q: '«Ich verstehe nichts» معناها؟', opts: ['مش فاهم حاجة', 'مش فاهم ده', 'فاهم كل حاجة'], a: 0, err: 'neg',
+        why: '<b>nichts</b> = ولا حاجة، أقوى من <b>nicht</b>.', ok: 'مش فاهم حاجة — صح.' }
     ]
   },
   {
@@ -221,42 +313,62 @@ window.LESSONS_A1 = (window.LESSONS_A1 || []).concat([
     title: 'حالة المجرور: Dativ وحروف المكان',
     goal: 'تقول «في البيت» و«على الترابيزة» بالحالة الصح، وتستخدم mir/dir.',
     grammar: {
-      title: 'Dativ: dem / der / dem / den',
-      explain: 'الحالة التالتة (<b>Dativ</b>) بتيجي بعد حروف جر معينة (<b>aus, bei, mit, nach, seit, von, zu</b>) وبعد أفعال زي <b>helfen, danken, gefallen, gehören</b>. الأدوات: <b>dem</b> (مذكر)، <b>der</b> (مؤنث)، <b>dem</b> (محايد)، و<b>den</b> + n في الجمع. الضمائر: <b>mir, dir, ihm, ihr, uns, euch, ihnen/Ihnen</b>. وحروف المكان <b>in, an, auf</b>: لو بتقول «فين» (مكان ثابت) خد <b>Dativ</b>: <b>Ich wohne in der Stadt</b>، <b>Das Buch liegt auf dem Tisch</b>. ولو بتقول «لفين» (حركة) خد <b>Akkusativ</b>: <b>Ich gehe in die Stadt</b>.',
+      kicker: '🎬 مشهد · بتسأل عن الطريق، وكل مرة بتقول حاجة مختلفة',
+      hook: '«أنا في المدينة» و«رايح المدينة» — في العربي نفس التركيب، في الألماني حالتين مختلفتين. الحرف واحد، والحالة هي اللي بتفرق.',
+      scene: [
+        { who: 'A', name: 'إنت', de: 'Ich wohne in der Stadt.', ar: 'أنا ساكن في المدينة.' },
+        { who: 'B', name: 'راجل', de: 'Und wohin fahren Sie jetzt?', ar: 'ورايح فين دلوقتي؟' },
+        { who: 'A', name: 'إنت', de: 'Ich fahre in die Stadt.', ar: 'أنا رايح المدينة.' },
+        { who: 'B', name: 'راجل', de: 'Mit dem Bus?', ar: 'بالأتوبيس؟' },
+        { who: 'A', name: 'إنت', de: 'Ja, mit dem Bus. Und das gefällt mir.', ar: 'أيوه، بالأتوبيس. وده عاجبني.' }
+      ],
+      title: 'Wo؟ Dativ — Wohin؟ Akkusativ، وmit دايمًا Dativ',
+      explain: 'سؤال <b>Wo?</b> (فين، مكان ثابت) ← <b>Dativ</b>: <b>in der Stadt</b>، <b>auf dem Tisch</b>، <b>im Haus</b>. سؤال <b>Wohin?</b> (لفين، حركة) ← <b>Akkusativ</b>: <b>in die Stadt</b>، <b>auf den Tisch</b>. وحروف <b>mit, von, bei, nach, aus, zu, seit</b> دايمًا Dativ: <b>mit dem Bus</b>، <b>bei der Arbeit</b>. والضمائر: <b>mir</b> (لي)، <b>dir</b> (لك).',
+      notice: {
+        q: '«in der Stadt» و«in die Stadt» — نفس الحرف، إيه اللي اتغير؟',
+        a: 'الحالة. الأولى مكان ثابت (<b>wo</b>) ← Dativ (<b>der</b>). التانية حركة (<b>wohin</b>) ← Akkusativ (<b>die</b>). الحرف لوحده مش كفاية — لازم تعرف إنت بتتكلم عن مكان ولا اتجاه.',
+      },
+      trap: '⚠️ الفخ: <b>mit</b> مش بتاخد Akkusativ أبدًا: <b>mit dem Bus</b>، مش <b>mit den Bus</b>. و<b>zu</b> معناها «لـ» وبتاخد Dativ كمان: <b>zum Arzt</b>.',
       examples: [
-        { de: 'Ich wohne in der Stadt.', ar: 'أنا ساكن في المدينة. (مكان ← Dativ)' },
-        { de: 'Ich gehe in die Stadt.', ar: 'أنا رايح المدينة. (حركة ← Akkusativ)' },
+        { de: 'Ich wohne in der Stadt.', ar: 'أنا ساكن في المدينة.' },
+        { de: 'Ich fahre in die Stadt.', ar: 'أنا رايح المدينة.' },
         { de: 'Das Buch liegt auf dem Tisch.', ar: 'الكتاب على الترابيزة.' },
-        { de: 'Kannst du mir helfen?', ar: 'تقدر تساعدني؟' },
-        { de: 'Das gefällt mir sehr.', ar: 'ده عاجبني جدًا.' }
-      ]
+        { de: 'Ich fahre mit dem Bus.', ar: 'بروح بالأتوبيس.' },
+        { de: 'Das gefällt mir.', ar: 'ده عاجبني.' }
+      ],
+      after: 'سؤال واحد يسأله لنفسك قبل أي حرف مكان: <b>Wo</b> ولا <b>Wohin</b>؟ الإجابة بتحدد الحالة، والحالة بتحدد الأداة.'
     },
     vocab: [
-      { de: 'mit', ar: 'مع' },
-      { de: 'nach', ar: 'بعد / لـ (بلد)' },
+      { de: 'wo', ar: 'فين (مكان)' },
+      { de: 'wohin', ar: 'لفين (اتجاه)' },
+      { de: 'in', ar: 'في / جوه' },
+      { de: 'auf', ar: 'على' },
+      { de: 'mit', ar: 'مع / بـ' },
       { de: 'bei', ar: 'عند' },
-      { de: 'seit', ar: 'من (وقت)' },
-      { de: 'von', ar: 'من' },
-      { de: 'zu', ar: 'لـ (شخص/مكان)' },
-      { de: 'helfen', ar: 'يساعد' },
-      { de: 'gefallen', ar: 'يعجب' },
-      { de: 'gehören', ar: 'يخص / بتاع' },
+      { de: 'zu', ar: 'لـ / ناحية' },
       { de: 'der Tisch', ar: 'الترابيزة' },
       { de: 'die Stadt', ar: 'المدينة' },
-      { de: 'liegen', ar: 'يكون ممدد / موجود' }
+      { de: 'der Bus', ar: 'الأتوبيس' },
+      { de: 'gefallen', ar: 'يعجب' },
+      { de: 'liegen', ar: 'يكون ممدد/موجود' }
     ],
     phrases: [
-      { de: 'Ich fahre mit dem Bus.', ar: 'بروح بالأتوبيس.' },
-      { de: 'Ich wohne bei meinen Eltern.', ar: 'ساكن عند والديّا.' },
-      { de: 'Seit einem Jahr lerne ich Deutsch.', ar: 'من سنة بتعلم ألماني.' },
-      { de: 'Das Buch gehört mir.', ar: 'الكتاب بتاعي.' }
+      { de: 'Ich bin beim Arzt.', ar: 'أنا عند الدكتور.' },
+      { de: 'Wir gehen zu Fuß.', ar: 'إحنا رايحين مشي.' },
+      { de: 'Das passt mir gut.', ar: 'ده يناسبني كويس.' },
+      { de: 'Ich wohne bei meiner Familie.', ar: 'ساكن مع عيلتي.' }
     ],
     exercises: [
-      { q: '«ساكن في المدينة»:', opts: ['Ich wohne in der Stadt.', 'Ich wohne in die Stadt.', 'Ich wohne in dem Stadt.', 'Ich wohne in das Stadt.'], a: 0, de: true },
-      { q: '«رايح المدينة»:', opts: ['Ich gehe in die Stadt.', 'Ich gehe in der Stadt.', 'Ich gehe in dem Stadt.', 'Ich gehe zu die Stadt.'], a: 0, de: true },
-      { q: '«تقدر تساعدني؟»:', opts: ['Kannst du mir helfen?', 'Kannst du mich helfen?', 'Kannst du ich helfen?', 'Kannst du mein helfen?'], a: 0, de: true },
-      { q: '«mit» بتيجي مع أي حالة؟', opts: ['Dativ', 'Akkusativ', 'Nominativ', 'كل الحالات'], a: 0 },
-      { q: '«Das gefällt mir» معناها؟', opts: ['ده عاجبني', 'أنا عاجبه', 'ده بتاعي', 'ده معايا'], a: 0, de: true }
+      { q: '«ساكن في المدينة»:', opts: ['Ich wohne in der Stadt.', 'Ich wohne in die Stadt.', 'Ich wohne in den Stadt.'], a: 0, err: 'wo_akk',
+        why: 'مكان ثابت (<b>wo</b>) ← Dativ: <b>in der Stadt</b>.', ok: '<b>in der Stadt</b> — Dativ صح.' },
+      { q: '«رايح المدينة»:', opts: ['Ich fahre in die Stadt.', 'Ich fahre in der Stadt.', 'Ich fahre zu die Stadt.'], a: 0, err: 'wo_akk',
+        why: 'حركة (<b>wohin</b>) ← Akkusativ: <b>in die Stadt</b>.', ok: '<b>in die Stadt</b> — Akkusativ صح.' },
+      { q: '«تقدر تساعدني؟»:', opts: ['Kannst du mir helfen?', 'Kannst du mich helfen?', 'Kannst du ich helfen?'], a: 0, err: 'dat_mit',
+        why: '<b>helfen</b> بياخد <b>Dativ</b>: <b>mir</b> مش <b>mich</b>.', ok: '<b>mir</b> — Dativ صح.' },
+      { q: '«mit» بتيجي مع أي حالة؟', opts: ['Dativ', 'Akkusativ', 'Nominativ'], a: 0, err: 'dat_mit',
+        why: '<b>mit</b> من حروف الـDativ الثابتة: mit dem Bus، mit der Freundin.', ok: 'Dativ — صح.' },
+      { q: '«Das gefällt mir» معناها؟', opts: ['ده عاجبني', 'ده بتاعي', 'ده ليا'], a: 0, err: 'dat_mit',
+        why: '<b>gefallen</b> + Dativ = يعجب حد: <b>mir</b> = عاجبني.', ok: 'عاجبني — صح.' }
     ]
   }
 ]);
