@@ -691,3 +691,24 @@ svg{display:block}
 .install-card .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .install-card .txt b{font-size:var(--fs-subhead);font-weight:600;letter-spacing:-.2px}
 .install-card .txt span{font-size:var(--fs-caption);color:var(--label-2);line-height:1.4}
+
+/* diagnostic + mistakes entry */
+.diag-card{
+  display:flex;align-items:center;gap:var(--s3);
+  width:100%;margin-top:var(--s3);
+  padding:var(--s3) var(--s4);
+  border-radius:var(--r-card);
+  background:var(--fill);
+  text-align:start;
+  transition:transform 140ms var(--ease-ios),opacity 140ms linear;
+}
+.diag-card:active{transform:scale(.985);opacity:.92}
+.diag-card .ic{
+  width:34px;height:34px;flex:0 0 34px;border-radius:9px;
+  display:grid;place-items:center;
+  background:var(--accent-soft);color:var(--accent);
+  font-size:17px;font-weight:600;
+}
+.diag-card .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.diag-card .txt b{font-size:var(--fs-subhead);font-weight:600;letter-spacing:-.2px}
+.diag-card .txt span{font-size:var(--fs-caption);color:var(--label-2);line-height:1.4}
