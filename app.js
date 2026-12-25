@@ -1054,6 +1054,10 @@
       if (passed && !next) h += '<button class="btn btn-yellow btn-block" data-act="home">ارجع للمسار — الكورس خلص 🎉</button>';
       h += '<button class="btn btn-ghost btn-block" data-act="test" data-level="' + level.id + '">' + (passed ? 'أعيد الاختبار' : 'جرّب تاني') + '</button>';
       h += '<button class="btn btn-ghost btn-block" data-act="level" data-level="' + level.id + '">ارجع للدروس</button>';
+      if (passed) {
+        h += '<div class="note-box" style="text-align:start">عدّيت المستوى — دلوقتي المهم تعرف اللي اتغيّر فعلًا. اختبار المستوى هيوريك مستواك في كل مهارة، وهل أخطاءك القديمة بتقفل ولا لسه.</div>';
+        h += '<button class="btn btn-primary btn-block" data-act="diag-start">أعد اختبار المستوى</button>';
+      }
       h += '</div></div>';
       return h;
     }
