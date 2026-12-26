@@ -143,11 +143,11 @@ window.LESSONS_B2 = (window.LESSONS_B2 || []).concat([
     "q": "«مكانش عندي وقت، عشان كده مكلمتش»:",
     "opts": [
      "Ich hatte keine Zeit, deshalb ich habe nicht angerufen.",
-     "Ich hatte keine Zeit, deshalb habe ich nicht angerufen.",
      "Ich hatte keine Zeit, deshalb habe nicht ich angerufen.",
-     "Ich hatte keine Zeit, deshalb nicht habe ich angerufen."
+     "Ich hatte keine Zeit, deshalb nicht habe ich angerufen.",
+     "Ich hatte keine Zeit, deshalb habe ich nicht angerufen."
     ],
-    "a": 1,
+    "a": 3,
     "de": true,
     "err": "v2",
     "why": "بعد <b>deshalb</b> الفعل في المكان التاني: <b>habe ich</b>."
@@ -155,12 +155,12 @@ window.LESSONS_B2 = (window.LESSONS_B2 || []).concat([
    {
     "q": "«صحيح إن الشقة صغيرة، بس هي في القلب»:",
     "opts": [
-     "Zwar ist die Wohnung klein, aber sie ist zentral.",
      "Zwar die Wohnung ist klein, aber sie ist zentral.",
      "Zwar ist die Wohnung klein, aber ist sie zentral.",
+     "Zwar ist die Wohnung klein, aber sie ist zentral.",
      "Zwar ist die Wohnung klein, trotzdem aber sie ist zentral."
     ],
-    "a": 0,
+    "a": 2,
     "de": true,
     "err": "v2",
     "why": "بعد <b>zwar</b> الفعل في المكان التاني، وبعد <b>aber</b> الفاعل عادي."
@@ -170,10 +170,10 @@ window.LESSONS_B2 = (window.LESSONS_B2 || []).concat([
     "opts": [
      "Allerdings es gibt ein Problem.",
      "Allerdings ein Problem gibt es.",
-     "Aber allerdings gibt es ein Problem.",
-     "Allerdings gibt es ein Problem."
+     "Allerdings gibt es ein Problem.",
+     "Aber allerdings gibt es ein Problem."
     ],
-    "a": 3,
+    "a": 2,
     "de": true,
     "err": "v2",
     "why": "<b>allerdings</b> ظرف: الفعل بعده."
@@ -346,11 +346,11 @@ window.LESSONS_B2 = (window.LESSONS_B2 || []).concat([
     "q": "«كنت عايز قهوة لو سمحت»:",
     "opts": [
      "Ich würde gern einen Kaffee haben.",
-     "Ich hätte gern einen Kaffee.",
      "Ich hätte gern ein Kaffee.",
+     "Ich hätte gern einen Kaffee.",
      "Ich würde haben gern einen Kaffee."
     ],
-    "a": 1,
+    "a": 2,
     "de": true,
     "err": "konj2",
     "why": "<b>hätte gern</b> هي الصيغة الثابتة للمؤدب."
@@ -372,11 +372,11 @@ window.LESSONS_B2 = (window.LESSONS_B2 || []).concat([
     "q": "«لو كنت في ألمانيا كنت هتكلم ألماني كل يوم»:",
     "opts": [
      "Wenn ich in Deutschland bin, würde ich jeden Tag Deutsch sprechen.",
+     "Wenn ich in Deutschland wäre, würde ich jeden Tag Deutsch sprechen.",
      "Wenn ich in Deutschland wäre, ich würde jeden Tag Deutsch sprechen.",
-     "Wenn ich in Deutschland wäre, würde ich jeden Tag Deutsch gesprochen.",
-     "Wenn ich in Deutschland wäre, würde ich jeden Tag Deutsch sprechen."
+     "Wenn ich in Deutschland wäre, würde ich jeden Tag Deutsch gesprochen."
     ],
-    "a": 3,
+    "a": 1,
     "de": true,
     "err": "konj2",
     "why": "الشطرين في Konjunktiv II، والفعل بعد الفاصلة في المكان التاني."
@@ -386,10 +386,10 @@ window.LESSONS_B2 = (window.LESSONS_B2 || []).concat([
     "opts": [
      "ich würde sein",
      "ich war",
-     "ich wäre",
-     "ich bin gewesen"
+     "ich bin gewesen",
+     "ich wäre"
     ],
-    "a": 2
+    "a": 3
    },
    {
     "q": "«لو أنا مكانك كنت استنيت»:",
@@ -561,12 +561,12 @@ window.LESSONS_B2 = (window.LESSONS_B2 || []).concat([
    {
     "q": "«مهتم بالسياسة»:",
     "opts": [
-     "Ich interessiere mich für Politik.",
      "Ich interessiere mich an Politik.",
      "Ich interessiere mich auf Politik.",
-     "Ich interessiere mich um Politik."
+     "Ich interessiere mich um Politik.",
+     "Ich interessiere mich für Politik."
     ],
-    "a": 0,
+    "a": 3,
     "de": true,
     "err": "prep_verb",
     "why": "<b>sich interessieren für</b>."
@@ -575,11 +575,11 @@ window.LESSONS_B2 = (window.LESSONS_B2 || []).concat([
     "q": "«ده بيعتمد على قرارك»:",
     "opts": [
      "Das hängt auf deine Entscheidung ab.",
+     "Das hängt von deiner Entscheidung ab.",
      "Das hängt von deine Entscheidung ab.",
-     "Das hängt an deiner Entscheidung ab.",
-     "Das hängt von deiner Entscheidung ab."
+     "Das hängt an deiner Entscheidung ab."
     ],
-    "a": 3,
+    "a": 1,
     "de": true,
     "err": "dat_mit",
     "why": "<b>abhängen von</b> + Dativ: <b>von deiner Entscheidung</b>."
@@ -754,51 +754,51 @@ window.LESSONS_B2 = (window.LESSONS_B2 || []).concat([
     "q": "«Drück mir die Daumen!» معناها:",
     "opts": [
      "اضغط على إبهامي",
-     "ادعيلي",
      "ساعدني بإيدك",
+     "ادعيلي",
      "خلّي بالك"
     ],
-    "a": 1
+    "a": 2
    },
    {
     "q": "«Sag mir Bescheid» معناها:",
     "opts": [
-     "قوللي/بلغني",
      "اسكت",
      "اكتبلي",
+     "قوللي/بلغني",
      "اسألني بعدين"
     ],
-    "a": 0
+    "a": 2
    },
    {
     "q": "«Ich habe die Nase voll» معناها:",
     "opts": [
      "أنا عيان",
      "أنا مبسوط",
-     "أنا مش فاهم",
-     "أنا زهقت"
+     "أنا زهقت",
+     "أنا مش فاهم"
     ],
-    "a": 3
+    "a": 2
    },
    {
     "q": "«Im Großen und Ganzen» معناها:",
     "opts": [
      "بالتفصيل",
      "في المجمل الكبير بس",
-     "عمومًا",
-     "أبدًا"
+     "أبدًا",
+     "عمومًا"
     ],
-    "a": 2
+    "a": 3
    },
    {
     "q": "«Er ist ins Fettnäpfchen getreten» معناها:",
     "opts": [
      "وقع في المطبخ",
-     "عمل غلطة اجتماعية",
      "أكل كتير",
+     "عمل غلطة اجتماعية",
      "اتأخر"
     ],
-    "a": 1
+    "a": 2
    }
   ]
  },
@@ -957,12 +957,12 @@ window.LESSONS_B2 = (window.LESSONS_B2 || []).concat([
    {
     "q": "«لما بيكون عندي وقت، بروح أعوم» (عادة):",
     "opts": [
-     "Wenn ich Zeit habe, gehe ich schwimmen.",
      "Als ich Zeit habe, gehe ich schwimmen.",
      "Wann ich Zeit habe, gehe ich schwimmen.",
+     "Wenn ich Zeit habe, gehe ich schwimmen.",
      "Wenn ich Zeit habe, ich gehe schwimmen."
     ],
-    "a": 0,
+    "a": 2,
     "de": true,
     "err": "v2",
     "why": "<b>wenn</b> للعادة، والفعل بعد الفاصلة في المكان التاني."
@@ -972,10 +972,10 @@ window.LESSONS_B2 = (window.LESSONS_B2 || []).concat([
     "opts": [
      "Nachdem wir gegessen haben, sind wir spazieren gegangen.",
      "Nachdem wir aßen, sind wir spazieren gegangen.",
-     "Nachdem wir gegessen hatten, wir sind spazieren gegangen.",
-     "Nachdem wir gegessen hatten, sind wir spazieren gegangen."
+     "Nachdem wir gegessen hatten, sind wir spazieren gegangen.",
+     "Nachdem wir gegessen hatten, wir sind spazieren gegangen."
     ],
-    "a": 3,
+    "a": 2,
     "de": true,
     "err": "tense",
     "why": "<b>nachdem</b> + Plusquamperfekt (<b>hatten</b>) قبل الماضي."
@@ -985,10 +985,10 @@ window.LESSONS_B2 = (window.LESSONS_B2 || []).concat([
     "opts": [
      "Wenn kommst du?",
      "Als kommst du?",
-     "Wann kommst du?",
-     "Nachdem kommst du?"
+     "Nachdem kommst du?",
+     "Wann kommst du?"
     ],
-    "a": 2,
+    "a": 3,
     "de": true,
     "why": "السؤال بـ<b>wann</b>، والربط بـ<b>wenn</b>."
    },

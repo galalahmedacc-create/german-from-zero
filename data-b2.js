@@ -155,12 +155,12 @@ window.LESSONS_B2 = [
    {
     "q": "«الفاتورة اتدفعت امبارح»:",
     "opts": [
-     "Die Rechnung wurde gestern bezahlt.",
      "Die Rechnung wird gestern bezahlt.",
      "Die Rechnung wurde gestern bezahlen.",
+     "Die Rechnung wurde gestern bezahlt.",
      "Die Rechnung hat gestern bezahlt."
     ],
-    "a": 0,
+    "a": 2,
     "de": true,
     "err": "passiv",
     "why": "الماضي من <b>werden</b> هو <b>wurde</b>، والـPartizip <b>bezahlt</b>."
@@ -170,10 +170,10 @@ window.LESSONS_B2 = [
     "opts": [
      "Von wer wurde das entschieden?",
      "Wer wurde das entschieden?",
-     "Von wem hat das entschieden?",
-     "Von wem wurde das entschieden?"
+     "Von wem wurde das entschieden?",
+     "Von wem hat das entschieden?"
     ],
-    "a": 3,
+    "a": 2,
     "de": true,
     "err": "dat_mit",
     "why": "بعد <b>von</b> بنستخدم Dativ: <b>von wem</b>."
@@ -182,11 +182,11 @@ window.LESSONS_B2 = [
     "q": "«الفورم بيتعبى أونلاين»:",
     "opts": [
      "Das Formular wird online ausfüllen.",
-     "Das Formular ist online ausgefüllt.",
      "Das Formular wird online ausgefüllt.",
+     "Das Formular ist online ausgefüllt.",
      "Das Formular wird online ausgefüllte."
     ],
-    "a": 2,
+    "a": 1,
     "de": true,
     "err": "partizip",
     "why": "<b>ausgefüllt</b> — Partizip II من <b>ausfüllen</b>."
@@ -195,11 +195,11 @@ window.LESSONS_B2 = [
     "q": "في «Das Büro wird renoviert» الفعل بيتصرف مع:",
     "opts": [
      "الفاعل القديم المخفي",
-     "das Büro (اللي بقى فاعل الجملة)",
      "werden دايمًا جمع",
+     "das Büro (اللي بقى فاعل الجملة)",
      "مفيش تصريف"
     ],
-    "a": 1,
+    "a": 2,
     "why": "<b>werden</b> بياخد تصريف الاسم اللي في الأول."
    }
   ]
@@ -373,11 +373,11 @@ window.LESSONS_B2 = [
     "q": "«ده ينفع يتشرح بسهولة»:",
     "opts": [
      "Das lässt sich leicht erklärt.",
+     "Das lässt sich leicht erklären.",
      "Das wird sich leicht lassen erklären.",
-     "Das lässt leicht sich erklären.",
-     "Das lässt sich leicht erklären."
+     "Das lässt leicht sich erklären."
     ],
-    "a": 3,
+    "a": 1,
     "de": true,
     "err": "passiv",
     "why": "<b>lassen sich</b> + إنفينيتيف."
@@ -387,10 +387,10 @@ window.LESSONS_B2 = [
     "opts": [
      "geworden",
      "sein",
-     "werden (مش geworden)",
-     "wurde دايمًا"
+     "wurde دايمًا",
+     "werden (مش geworden)"
     ],
-    "a": 2,
+    "a": 3,
     "err": "passiv"
    },
    {
@@ -563,12 +563,12 @@ window.LESSONS_B2 = [
    {
     "q": "«بتتعلم أسرع بإنك تتكلم كل يوم»:",
     "opts": [
-     "Du lernst schneller, indem du jeden Tag sprichst.",
      "Du lernst schneller, indem du sprichst jeden Tag.",
      "Du lernst schneller, obwohl du jeden Tag sprichst.",
+     "Du lernst schneller, indem du jeden Tag sprichst.",
      "Du lernst schneller, trotzdem du jeden Tag sprichst."
     ],
-    "a": 0,
+    "a": 2,
     "de": true,
     "err": "verb_end",
     "why": "<b>indem</b> للطريقة، والفعل آخر الجملة."
@@ -577,11 +577,11 @@ window.LESSONS_B2 = [
     "q": "«اتكلم بسرعة لدرجة إني مفهمتش»:",
     "opts": [
      "Er hat so schnell gesprochen, obwohl ich nichts verstanden habe.",
+     "Er hat so schnell gesprochen, sodass ich nichts verstanden habe.",
      "Er hat so schnell gesprochen, indem ich nichts verstanden habe.",
-     "Er hat so schnell gesprochen, während ich nichts verstanden habe.",
-     "Er hat so schnell gesprochen, sodass ich nichts verstanden habe."
+     "Er hat so schnell gesprochen, während ich nichts verstanden habe."
     ],
-    "a": 3,
+    "a": 1,
     "de": true,
     "why": "<b>sodass</b> = النتيجة."
    },
@@ -600,11 +600,11 @@ window.LESSONS_B2 = [
     "q": "«بينما أنا بطخ، هو بيسمع موسيقى»:",
     "opts": [
      "Während ich koche, er hört Musik.",
-     "Während ich koche, hört er Musik.",
      "Während ich koche, Musik hört er.",
-     "Obwohl ich koche, hört er Musik."
+     "Obwohl ich koche, hört er Musik.",
+     "Während ich koche, hört er Musik."
     ],
-    "a": 1,
+    "a": 3,
     "de": true,
     "err": "v2",
     "why": "الجملة الرئيسية بعد الفاصلة: الفعل في المكان التاني (<b>hört er</b>)."
@@ -754,11 +754,11 @@ window.LESSONS_B2 = [
     "q": "«الزميل اللي بشتغل معاه من كولونيا»:",
     "opts": [
      "der Kollege, mit den ich arbeite,",
-     "der Kollege, mit dem ich arbeite,",
      "der Kollege, mit der ich arbeite,",
-     "der Kollege, dem ich mit arbeite,"
+     "der Kollege, dem ich mit arbeite,",
+     "der Kollege, mit dem ich arbeite,"
     ],
-    "a": 1,
+    "a": 3,
     "de": true,
     "err": "dat_mit",
     "why": "<b>mit</b> + Dativ، و<b>der Kollege</b> مذكر ← <b>mit dem</b>."
@@ -766,12 +766,12 @@ window.LESSONS_B2 = [
    {
     "q": "«الشركة اللي بشتغل فيها»:",
     "opts": [
-     "die Firma, für die ich arbeite",
      "die Firma, für der ich arbeite",
      "die Firma, für den ich arbeite",
+     "die Firma, für die ich arbeite",
      "die Firma, die ich für arbeite"
     ],
-    "a": 0,
+    "a": 2,
     "de": true,
     "err": "akk_den",
     "why": "<b>für</b> + Akkusativ، والمؤنث <b>die</b> زي ما هي."
@@ -780,11 +780,11 @@ window.LESSONS_B2 = [
     "q": "«الزميلة اللي مكتبها جنبنا»:",
     "opts": [
      "die Kollegin, dessen Büro nebenan liegt",
+     "die Kollegin, deren Büro nebenan liegt",
      "die Kollegin, deren Büro nebenan liegst",
-     "die Kollegin, der Büro nebenan liegt",
-     "die Kollegin, deren Büro nebenan liegt"
+     "die Kollegin, der Büro nebenan liegt"
     ],
-    "a": 3,
+    "a": 1,
     "de": true,
     "why": "المؤنث بياخد <b>deren</b>، وبعدها الاسم من غير أداة."
    },
@@ -792,21 +792,21 @@ window.LESSONS_B2 = [
     "q": "<b>dessen</b> بتستعمل مع:",
     "opts": [
      "المؤنث بس",
-     "الجمع بس",
      "المذكر والمحايد",
+     "الجمع بس",
      "أي اسم"
     ],
-    "a": 2
+    "a": 1
    },
    {
     "q": "«الراجل اللي اسمه نسيت»:",
     "opts": [
      "der Mann, dessen Name ich vergessen habe",
-     "der Mann, dessen Namen ich vergessen habe",
      "der Mann, dem Namen ich vergessen habe",
-     "der Mann, deren Namen ich vergessen habe"
+     "der Mann, deren Namen ich vergessen habe",
+     "der Mann, dessen Namen ich vergessen habe"
     ],
-    "a": 1,
+    "a": 3,
     "de": true,
     "why": "بعد <b>dessen</b> الاسم بياخد حالة الجملة: <b>Namen</b> مفعول."
    }
@@ -955,11 +955,11 @@ window.LESSONS_B2 = [
     "q": "«بعد مراجعة طلبك هناخد قرار»:",
     "opts": [
      "Nach Prüfung Ihres Antrags machen wir eine Entscheidung.",
-     "Nach Prüfung Ihres Antrags treffen wir eine Entscheidung.",
      "Nach Prüfung Ihres Antrags treffen wir ein Entscheidung.",
-     "Nach Prüfung Ihren Antrags treffen wir eine Entscheidung."
+     "Nach Prüfung Ihren Antrags treffen wir eine Entscheidung.",
+     "Nach Prüfung Ihres Antrags treffen wir eine Entscheidung."
     ],
-    "a": 1,
+    "a": 3,
     "de": true,
     "why": "<b>eine Entscheidung treffen</b>، و<b>Ihres Antrags</b> في Genitiv."
    },
@@ -980,11 +980,11 @@ window.LESSONS_B2 = [
     "q": "«من فضلك وفرلنا المستندات»:",
     "opts": [
      "Bitte stellen Sie uns die Unterlagen zu Verfügung.",
+     "Bitte stellen Sie uns die Unterlagen zur Verfügung.",
      "Bitte stellen Sie uns die Unterlagen zur Verfugung.",
-     "Bitte stellen Sie uns die Unterlagen zur Verfügung stellt.",
-     "Bitte stellen Sie uns die Unterlagen zur Verfügung."
+     "Bitte stellen Sie uns die Unterlagen zur Verfügung stellt."
     ],
-    "a": 3,
+    "a": 1,
     "de": true,
     "err": "umlaut",
     "why": "التركيب الثابت <b>zur Verfügung stellen</b>، والـü بتتكتب."
@@ -993,21 +993,21 @@ window.LESSONS_B2 = [
     "q": "الاسم المناسب لـ<b>entscheiden</b>:",
     "opts": [
      "die Entscheid",
-     "der Entscheid",
      "die Entscheidung",
+     "der Entscheid",
      "das Entscheiden"
     ],
-    "a": 2
+    "a": 1
    },
    {
     "q": "«معالجة حالتك بتاخد أسبوعين»:",
     "opts": [
      "Die Bearbeitung Ihren Falls dauert etwa zwei Wochen.",
-     "Die Bearbeitung Ihres Falls dauert etwa zwei Wochen.",
      "Die Bearbeitung von Ihrem Fall dauert etwa zwei Wochen.",
+     "Die Bearbeitung Ihres Falls dauert etwa zwei Wochen.",
      "Die Bearbeitung Ihres Fall dauert etwa zwei Wochen."
     ],
-    "a": 1,
+    "a": 2,
     "de": true,
     "why": "<b>Ihres Falls</b> — Genitiv، والاسم بياخد <b>-s</b>."
    }
