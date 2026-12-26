@@ -17,6 +17,7 @@ window.ERRORS = {
   konj2:    { ar: 'الطلب المؤدب من غير Konjunktiv II', fix: 'مع الغريب: <b>Könnten Sie…?</b> / <b>Ich hätte gern…</b> بدل <b>Ich will</b>.' },
   wo_akk:   { ar: 'Wohin (Akkusativ) و Wo (Dativ) متلخبطين', fix: 'حركة ← Akkusativ (in <b>die</b> Stadt)، مكان ← Dativ (in <b>der</b> Stadt).' },
   tense:    { ar: 'الزمن غلط في الحكاية', fix: 'الحكاية اليومية Perfekt، والحاجة اللي حصلت قبلها Plusquamperfekt (nachdem … hatte).' },
+  passiv:   { ar: 'المبني للمجهول غلط', fix: 'werden + Partizip II: <b>Das Haus wird gebaut</b> / <b>wurde gebaut</b>. مع مساعد: <b>muss gebaut werden</b> — مش geworden.' },
   neg:      { ar: 'النفي غلط (nicht / kein)', fix: '<b>kein</b> قبل الأسماء النكرة، و<b>nicht</b> لباقي الحالات: Ich habe <b>keine</b> Zeit / Das ist <b>nicht</b> richtig.' }
 };
 
