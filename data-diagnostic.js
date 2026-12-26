@@ -68,6 +68,18 @@ window.ERRORS = {
   "ar": "الزمن غلط في الحكاية",
   "fix": "الحكاية اليومية Perfekt، والحاجة اللي حصلت قبلها Plusquamperfekt (nachdem … hatte)."
  },
+ "konj1": {
+  "ar": "الكلام المنقول من غير Konjunktiv I",
+  "fix": "في النقل الرسمي: <b>Er sagte, er komme</b> — مش <b>kommt</b>."
+ },
+ "genitiv": {
+  "ar": "حرف الجر محتاج Genitiv",
+  "fix": "<b>aufgrund, trotz, innerhalb, hinsichtlich</b> + Genitiv: aufgrund <b>des</b> Wetters."
+ },
+ "nominal": {
+  "ar": "أسلوب اسمي غلط أو ثقيل",
+  "fix": "الاسم من الفعل: prüfen → <b>die Prüfung</b>، والتراكيب: <b>zur Verfügung stellen</b>."
+ },
  "passiv": {
   "ar": "المبني للمجهول غلط",
   "fix": "werden + Partizip II: <b>Das Haus wird gebaut</b> / <b>wurde gebaut</b>. مع مساعد: <b>muss gebaut werden</b> — مش geworden."
